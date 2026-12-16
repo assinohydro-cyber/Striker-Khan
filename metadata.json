@@ -1,0 +1,11 @@
+{
+  "name": "Striker Khan",
+  "description": "Playful carrom score recorder with bobblehead selfie cutouts, crying and mocking animations, custom Pashto sound effects, and Pashto Attan victory celebrations.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

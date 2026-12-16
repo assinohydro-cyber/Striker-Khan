@@ -1,0 +1,487 @@
+{
+  "entities": {
+    "CloudDefaultSound": {
+      "title": "CloudDefaultSound",
+      "description": "Published default audio clip or winning song shared from the cloud to all app visitors.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Display name of the audio clip.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "category": {
+          "type": "string",
+          "description": "Sound slot category in Striker Khan.",
+          "enum": ["mock_any", "cry", "win_music"]
+        },
+        "mimeType": {
+          "type": "string",
+          "description": "Audio MIME type (e.g. audio/mpeg, audio/wav, audio/webm).",
+          "minLength": 3,
+          "maxLength": 80
+        },
+        "byteSize": {
+          "type": "integer",
+          "description": "Total audio byte length (1 to 10485760)."
+        },
+        "chunkCount": {
+          "type": "integer",
+          "description": "Number of ordered chunk documents in the chunks subcollection (1 to 30)."
+        },
+        "isPublished": {
+          "type": "boolean",
+          "description": "True when available publicly to anyone with the app link."
+        },
+        "ownerUid": {
+          "type": "string",
+          "description": "UID of the owner who published this cloud sound.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when published."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last updated."
+        }
+      },
+      "required": [
+        "name",
+        "category",
+        "mimeType",
+        "byteSize",
+        "chunkCount",
+        "isPublished",
+        "ownerUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CloudSoundChunk": {
+      "title": "CloudSoundChunk",
+      "description": "Ordered base64 audio slice belonging to a CloudDefaultSound.",
+      "type": "object",
+      "properties": {
+        "index": {
+          "type": "integer",
+          "description": "Zero-based chunk sequence index (0 to 29)."
+        },
+        "data": {
+          "type": "string",
+          "description": "Base64 slice of audio binary data.",
+          "minLength": 1,
+          "maxLength": 600000
+        },
+        "ownerUid": {
+          "type": "string",
+          "description": "UID of the owner who uploaded this chunk.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when chunk was created."
+        }
+      },
+      "required": ["index", "data", "ownerUid", "createdAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Marker document identifying an authorized cloud audio administrator UID.",
+      "type": "object",
+      "properties": {
+        "role": {
+          "type": "string",
+          "description": "Admin role label.",
+          "enum": ["admin"]
+        }
+      },
+      "required": ["role"]
+    },
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Private user account root document visible only to the owning verified user.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 200
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 100
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "displayName", "createdAt", "updatedAt"]
+    },
+    "UserPlayer": {
+      "title": "UserPlayer",
+      "description": "Private player roster entry with outfit and optional selfie avatar.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "headImageDataUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 600000
+        },
+        "outfitVariant": {
+          "type": "integer",
+          "description": "Outfit index 0..7"
+        },
+        "createdAtMs": {
+          "type": "integer",
+          "description": "Client creation timestamp in milliseconds."
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "name",
+        "headImageDataUrl",
+        "outfitVariant",
+        "createdAtMs",
+        "ownerUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserMatch": {
+      "title": "UserMatch",
+      "description": "Private saved Carrom match record and board-by-board timeline.",
+      "type": "object",
+      "properties": {
+        "dateIso": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "targetScore": {
+          "type": "integer"
+        },
+        "totalBoards": {
+          "type": "integer"
+        },
+        "winner": {
+          "type": "string",
+          "enum": ["lal", "neela"]
+        },
+        "lalTeamName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "neelaTeamName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "lalScore": {
+          "type": "integer"
+        },
+        "neelaScore": {
+          "type": "integer"
+        },
+        "lalPlayers": {
+          "type": "array"
+        },
+        "neelaPlayers": {
+          "type": "array"
+        },
+        "boards": {
+          "type": "array"
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "dateIso",
+        "targetScore",
+        "totalBoards",
+        "winner",
+        "lalTeamName",
+        "neelaTeamName",
+        "lalScore",
+        "neelaScore",
+        "lalPlayers",
+        "neelaPlayers",
+        "boards",
+        "ownerUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserSettings": {
+      "title": "UserSettings",
+      "description": "Private draft team setup and audio preferences for a user.",
+      "type": "object",
+      "properties": {
+        "draft": {
+          "type": "object"
+        },
+        "soundPrefs": {
+          "type": "object"
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["draft", "soundPrefs", "ownerUid", "createdAt", "updatedAt"]
+    },
+    "UserCloudSoundOverride": {
+      "title": "UserCloudSoundOverride",
+      "description": "Per-user hide, rename, or category preference for a shared CloudDefaultSound.",
+      "type": "object",
+      "properties": {
+        "cloudId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "hidden": {
+          "type": "boolean"
+        },
+        "customName": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 80
+        },
+        "customCategory": {
+          "type": "string",
+          "enum": ["", "mock_any", "cry", "win_music"]
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "cloudId",
+        "hidden",
+        "customName",
+        "customCategory",
+        "ownerUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserPrivateSound": {
+      "title": "UserPrivateSound",
+      "description": "Private audio clip or song uploaded/recorded by an individual user.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "category": {
+          "type": "string",
+          "enum": ["mock_any", "cry", "win_music"]
+        },
+        "mimeType": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 80
+        },
+        "byteSize": {
+          "type": "integer"
+        },
+        "chunkCount": {
+          "type": "integer"
+        },
+        "createdAtMs": {
+          "type": "integer"
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "name",
+        "category",
+        "mimeType",
+        "byteSize",
+        "chunkCount",
+        "createdAtMs",
+        "ownerUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserPrivateSoundChunk": {
+      "title": "UserPrivateSoundChunk",
+      "description": "Ordered base64 audio slice belonging to a UserPrivateSound.",
+      "type": "object",
+      "properties": {
+        "index": {
+          "type": "integer"
+        },
+        "data": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600000
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["index", "data", "ownerUid", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/cloud_defaults/{soundId}": {
+      "schema": {
+        "$ref": "#/entities/CloudDefaultSound"
+      },
+      "description": "Publicly readable catalog of cloud default sound effects and winning songs managed exclusively by the app owner."
+    },
+    "/cloud_defaults/{soundId}/chunks/{chunkId}": {
+      "schema": {
+        "$ref": "#/entities/CloudSoundChunk"
+      },
+      "description": "Ordered base64 audio chunks for a published CloudDefaultSound."
+    },
+    "/admins/{adminId}": {
+      "schema": {
+        "$ref": "#/entities/AdminUser"
+      },
+      "description": "Admin role registry readable only by the matching signed-in user."
+    },
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserAccount"
+      },
+      "description": "Private user account root document accessible only by the matching verified user."
+    },
+    "/users/{userId}/players/{playerId}": {
+      "schema": {
+        "$ref": "#/entities/UserPlayer"
+      },
+      "description": "Private player roster belonging strictly to userId."
+    },
+    "/users/{userId}/matches/{matchId}": {
+      "schema": {
+        "$ref": "#/entities/UserMatch"
+      },
+      "description": "Private match history belonging strictly to userId."
+    },
+    "/users/{userId}/settings/{settingId}": {
+      "schema": {
+        "$ref": "#/entities/UserSettings"
+      },
+      "description": "Private app setup and sound preferences belonging strictly to userId."
+    },
+    "/users/{userId}/cloud_overrides/{cloudId}": {
+      "schema": {
+        "$ref": "#/entities/UserCloudSoundOverride"
+      },
+      "description": "Private per-user overrides/deletions of shared CloudDefaultSound items."
+    },
+    "/users/{userId}/sounds/{soundId}": {
+      "schema": {
+        "$ref": "#/entities/UserPrivateSound"
+      },
+      "description": "Private user-uploaded/recorded sounds and music belonging strictly to userId."
+    },
+    "/users/{userId}/sounds/{soundId}/chunks/{chunkId}": {
+      "schema": {
+        "$ref": "#/entities/UserPrivateSoundChunk"
+      },
+      "description": "Ordered base64 audio chunks for a UserPrivateSound."
+    }
+  }
+}
