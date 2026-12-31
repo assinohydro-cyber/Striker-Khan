@@ -320,18 +320,20 @@ export const MatchArena: React.FC<MatchArenaProps> = ({
   const isWidescreen = viewport.w >= 900 && viewport.w > viewport.h;
   const clampNum = (min: number, val: number, max: number) => Math.max(min, Math.min(max, val));
 
-  const tvHeaderReserve = clampNum(54, viewport.h * 0.08, 76);
-  const tvStatusReserve = clampNum(52, viewport.h * 0.085, 76);
-  const tvAvailH = Math.max(360, viewport.h - tvHeaderReserve - tvStatusReserve - 24);
+  const tvHeaderReserve = clampNum(54, viewport.h * 0.08, 64);
+  const tvStatusReserve = clampNum(54, viewport.h * 0.08, 64);
+  const tvAvailH = Math.max(360, viewport.h - tvHeaderReserve - tvStatusReserve - 12);
+  const tvWingWidth = Math.round(clampNum(132, viewport.w * 0.125, 210));
+  const tvHorizAvail = Math.max(420, viewport.w - tvWingWidth * 2 - 48);
+  // Board + top/bottom bobbleheads total height ≈ 1.48 * board; width ≈ 1.36 * board
   const tvBoardSize = Math.round(
-    clampNum(220, Math.min(tvAvailH * 0.54, viewport.w * 0.35), 600)
+    clampNum(250, Math.min(tvAvailH / 1.48, tvHorizAvail / 1.36), 720)
   );
-  const tvAvatarScale = Number(clampNum(0.68, tvBoardSize / 345, 1.56).toFixed(2));
-  const tvTopPad = Math.round(112 * tvAvatarScale);
-  const tvBottomPad = Math.round(132 * tvAvatarScale);
-  const tvSidePad = Math.round(62 * tvAvatarScale);
-  const tvWingWidth = Math.round(clampNum(176, viewport.w * 0.175, 310));
-  const tvLargeScale = tvBoardSize >= 440;
+  const tvAvatarScale = Number(clampNum(0.8, tvBoardSize / 360, 1.85).toFixed(2));
+  const tvTopPad = Math.round(82 * tvAvatarScale);
+  const tvBottomPad = Math.round(98 * tvAvatarScale);
+  const tvSidePad = Math.round(64 * tvAvatarScale);
+  const tvLargeScale = tvBoardSize >= 460;
 
   const renderTeamScoreCard = (teamId: TeamId, mode: 'compact' | 'wide') => {
     const isLal = teamId === 'lal';
@@ -345,8 +347,8 @@ export const MatchArena: React.FC<MatchArenaProps> = ({
         className={`${
           isWide
             ? `w-full rounded-3xl border-3 border-[#18192B] ${
-                tvLargeScale ? 'p-4 lg:p-5' : 'p-3'
-              } shadow-[0_6px_0_#18192B]`
+                tvLargeScale ? 'p-3.5' : 'p-2.5'
+              } shadow-[0_5px_0_#18192B]`
             : 'rounded-2xl sm:rounded-3xl border-3 border-[#18192B] p-1.5 sm:p-2.5 shadow-[0_4px_0_#18192B]'
         }`}
         style={{ backgroundColor: bgHex }}
@@ -413,8 +415,10 @@ export const MatchArena: React.FC<MatchArenaProps> = ({
           )}
         </div>
         <div
-          className={`grid grid-cols-3 ${
-            isWide ? (tvLargeScale ? 'gap-2.5' : 'gap-1.5') : 'gap-1 sm:gap-1.5'
+          className={`${
+            isWide
+              ? `grid grid-cols-2 ${tvLargeScale ? 'gap-2' : 'gap-1.5'}`
+              : 'grid grid-cols-3 gap-1 sm:gap-1.5'
           }`}
         >
           {[1, 2, 3, 4, 5].map((pts) => (
@@ -425,7 +429,7 @@ export const MatchArena: React.FC<MatchArenaProps> = ({
               className={`comic-btn bg-[#FFFDF6] text-[#18192B] rounded-full font-extrabold tabular-nums flex items-center justify-center ${
                 isWide
                   ? tvLargeScale
-                    ? 'h-12 lg:h-14 text-lg lg:text-xl'
+                    ? 'h-12 text-lg'
                     : 'h-9 text-sm'
                   : 'h-8 sm:h-9 text-xs sm:text-sm'
               }`}
@@ -441,7 +445,7 @@ export const MatchArena: React.FC<MatchArenaProps> = ({
             }}
             aria-label={`Custom points for ${rawName}`}
             className={`comic-btn bg-[#F6CA38] text-[#18192B] rounded-full flex items-center justify-center ${
-              isWide ? (tvLargeScale ? 'h-12 lg:h-14' : 'h-9') : 'h-8 sm:h-9'
+              isWide ? (tvLargeScale ? 'h-12' : 'h-9') : 'h-8 sm:h-9'
             }`}
           >
             <Plus className={`${isWide && tvLargeScale ? 'w-5 h-5' : 'w-4 h-4'} stroke-[2.6]`} />
@@ -527,43 +531,43 @@ export const MatchArena: React.FC<MatchArenaProps> = ({
         {/* Center Scoreboard Widget */}
         <div
           className={`relative z-10 ${
-            wideMode ? 'w-[74%] max-w-[360px]' : 'w-[78%] max-w-[244px]'
+            wideMode ? 'w-[58%] max-w-[270px]' : 'w-[78%] max-w-[244px]'
           }`}
         >
           <div className="rounded-2xl border-2 border-[#18192B] bg-[#FFFDF6] shadow-[0_4px_0_#18192B] grid grid-cols-2 divide-x-2 divide-[#18192B] overflow-hidden">
-            <div className={wideMode && tvLargeScale ? 'py-3.5 px-3 text-center' : 'py-2 px-1.5 sm:py-2.5 sm:px-2 text-center'}>
+            <div className={wideMode && tvLargeScale ? 'py-2.5 px-2.5 text-center' : 'py-2 px-1.5 sm:py-2.5 sm:px-2 text-center'}>
               <button
                 type="button"
                 onClick={() => startEditTeam('lal')}
                 title="Click to rename team"
                 className={`w-full font-extrabold tracking-wide text-[#4B4D63] uppercase hover:text-[#E12D39] cursor-pointer leading-tight break-words line-clamp-2 ${
-                  wideMode && tvLargeScale ? 'text-sm lg:text-base' : 'text-[10px] sm:text-xs'
+                  wideMode && tvLargeScale ? 'text-xs lg:text-sm' : 'text-[10px] sm:text-xs'
                 }`}
               >
                 {lalLabel}
               </button>
               <div
                 className={`font-display font-bold text-[#E12D39] tabular-nums leading-tight ${
-                  wideMode && tvLargeScale ? 'text-4xl lg:text-5xl' : 'text-2xl sm:text-4xl'
+                  wideMode && tvLargeScale ? 'text-3xl lg:text-4xl' : 'text-2xl sm:text-4xl'
                 }`}
               >
                 {lalScore}
               </div>
             </div>
-            <div className={wideMode && tvLargeScale ? 'py-3.5 px-3 text-center' : 'py-2 px-1.5 sm:py-2.5 sm:px-2 text-center'}>
+            <div className={wideMode && tvLargeScale ? 'py-2.5 px-2.5 text-center' : 'py-2 px-1.5 sm:py-2.5 sm:px-2 text-center'}>
               <button
                 type="button"
                 onClick={() => startEditTeam('neela')}
                 title="Click to rename team"
                 className={`w-full font-extrabold tracking-wide text-[#4B4D63] uppercase hover:text-[#1D56E2] cursor-pointer leading-tight break-words line-clamp-2 ${
-                  wideMode && tvLargeScale ? 'text-sm lg:text-base' : 'text-[10px] sm:text-xs'
+                  wideMode && tvLargeScale ? 'text-xs lg:text-sm' : 'text-[10px] sm:text-xs'
                 }`}
               >
                 {neelaLabel}
               </button>
               <div
                 className={`font-display font-bold text-[#1D56E2] tabular-nums leading-tight ${
-                  wideMode && tvLargeScale ? 'text-4xl lg:text-5xl' : 'text-2xl sm:text-4xl'
+                  wideMode && tvLargeScale ? 'text-3xl lg:text-4xl' : 'text-2xl sm:text-4xl'
                 }`}
               >
                 {neelaScore}
@@ -573,7 +577,7 @@ export const MatchArena: React.FC<MatchArenaProps> = ({
           <div className="flex justify-center -mt-2">
             <span
               className={`rounded-full border-2 border-[#18192B] bg-[#18192B] font-extrabold tracking-wider text-white uppercase tabular-nums ${
-                wideMode && tvLargeScale ? 'px-3.5 py-0.5 text-xs' : 'px-2.5 sm:px-3 py-0.5 text-[9px] sm:text-[10px]'
+                wideMode && tvLargeScale ? 'px-3 py-0.5 text-[11px]' : 'px-2.5 sm:px-3 py-0.5 text-[9px] sm:text-[10px]'
               }`}
             >
               First to {targetScore}
@@ -592,10 +596,10 @@ export const MatchArena: React.FC<MatchArenaProps> = ({
         className="pointer-events-none select-none absolute inset-0 z-0 overflow-hidden"
       >
         <div
-          className={`absolute left-1/2 -translate-x-1/2 opacity-[0.82] -rotate-2 ${
+          className={`absolute left-1/2 -translate-x-1/2 -rotate-2 ${
             isWidescreen
-              ? 'top-5 w-[64vw] max-w-[980px]'
-              : 'top-[44px] sm:top-9 w-[98%] max-w-[440px] sm:max-w-[700px] lg:max-w-[880px]'
+              ? 'top-2 w-[48vw] max-w-[720px] opacity-[0.22]'
+              : 'top-[44px] sm:top-9 w-[98%] max-w-[440px] sm:max-w-[700px] lg:max-w-[880px] opacity-[0.82]'
           }`}
         >
           <svg viewBox="0 0 860 270" className="w-full h-auto overflow-visible">
@@ -837,7 +841,11 @@ export const MatchArena: React.FC<MatchArenaProps> = ({
       </div>
 
       {/* Compact Top Bar */}
-      <header className="relative z-10 w-full max-w-[1800px] mx-auto px-2.5 sm:px-6 lg:px-10 pt-2 sm:pt-3 pb-1 flex items-center justify-between gap-2">
+      <header
+        className={`relative z-10 w-full max-w-[1800px] mx-auto px-2.5 sm:px-6 lg:px-10 ${
+          isWidescreen ? 'pt-1.5 pb-0.5' : 'pt-2 sm:pt-3 pb-1'
+        } flex items-center justify-between gap-2`}
+      >
         <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0">
           <button
             type="button"
@@ -901,10 +909,14 @@ export const MatchArena: React.FC<MatchArenaProps> = ({
       </header>
 
       {/* Responsive Arena: TV/Desktop Widescreen Stage vs Mobile/Portrait Single-Screen Stage */}
-      <main className="relative z-10 w-full max-w-[1800px] mx-auto px-2 sm:px-6 pb-4 pt-1 flex-1 flex flex-col items-center justify-center">
+      <main
+        className={`relative z-10 w-full max-w-[1800px] mx-auto px-2 sm:px-4 ${
+          isWidescreen ? 'pb-1.5 pt-0' : 'pb-4 pt-1'
+        } flex-1 flex flex-col items-center justify-center`}
+      >
         {isWidescreen ? (
-          /* TV / WIDESCREEN LAYOUT: Red Pad (Left) | Board + 4 Hugging Players (Center) | Blue Pad (Right) */
-          <div className="w-full flex items-center justify-center gap-4 lg:gap-8 xl:gap-12">
+          /* TV / WIDESCREEN LAYOUT: Compact Red Pad (Left) | Huge Board + 4 Big Hugging Players (Center) | Compact Blue Pad (Right) */
+          <div className="w-full flex items-center justify-center gap-3 lg:gap-5 xl:gap-8">
             <div style={{ width: tvWingWidth }} className="shrink-0">
               {renderTeamScoreCard('lal', 'wide')}
             </div>
@@ -924,7 +936,7 @@ export const MatchArena: React.FC<MatchArenaProps> = ({
                   className="absolute left-1/2 z-20 origin-bottom"
                   style={{
                     bottom: '100%',
-                    marginBottom: Math.round(-46 * tvAvatarScale),
+                    marginBottom: Math.round(-48 * tvAvatarScale),
                     transform: `translateX(-50%) scale(${tvAvatarScale})`,
                   }}
                 >
@@ -944,7 +956,7 @@ export const MatchArena: React.FC<MatchArenaProps> = ({
                   className="absolute top-1/2 z-20 origin-right"
                   style={{
                     right: '100%',
-                    marginRight: Math.round(-44 * tvAvatarScale),
+                    marginRight: Math.round(-38 * tvAvatarScale),
                     transform: `translateY(-50%) scale(${tvAvatarScale})`,
                   }}
                 >
@@ -964,7 +976,7 @@ export const MatchArena: React.FC<MatchArenaProps> = ({
                   className="absolute top-1/2 z-20 origin-left"
                   style={{
                     left: '100%',
-                    marginLeft: Math.round(-44 * tvAvatarScale),
+                    marginLeft: Math.round(-38 * tvAvatarScale),
                     transform: `translateY(-50%) scale(${tvAvatarScale})`,
                   }}
                 >
@@ -986,7 +998,7 @@ export const MatchArena: React.FC<MatchArenaProps> = ({
                   className="absolute left-1/2 z-20 origin-top"
                   style={{
                     top: '100%',
-                    marginTop: Math.round(-26 * tvAvatarScale),
+                    marginTop: Math.round(-34 * tvAvatarScale),
                     transform: `translateX(-50%) scale(${tvAvatarScale})`,
                   }}
                 >
@@ -1123,8 +1135,8 @@ export const MatchArena: React.FC<MatchArenaProps> = ({
 
         {/* Compact Combined Status + Undo Bar */}
         <div
-          className={`mt-2 w-full ${
-            isWidescreen ? 'max-w-[740px] 2xl:max-w-[860px] px-5 py-2.5 2xl:px-7 2xl:py-3.5' : 'max-w-[540px] px-3.5 py-2'
+          className={`${isWidescreen ? 'mt-1' : 'mt-2'} w-full ${
+            isWidescreen ? 'max-w-[680px] 2xl:max-w-[780px] px-4 py-1.5 2xl:px-6 2xl:py-2.5' : 'max-w-[540px] px-3.5 py-2'
           } comic-card rounded-full flex items-center justify-between gap-2.5`}
         >
           <div
