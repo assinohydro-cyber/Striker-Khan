@@ -25,6 +25,7 @@ import type {
   SoundPrefs,
   TeamId,
 } from '../types/game';
+import { normalizeHeadImageUrl } from './defaultCharacters';
 
 const RAW_CHUNK_BYTES = 380 * 1024;
 const MAX_AUDIO_BYTES = 10 * 1024 * 1024;
@@ -98,7 +99,7 @@ export async function fetchUserPlayers(uid: string): Promise<Player[]> {
         const data = d.data();
         const head =
           typeof data.headImageDataUrl === 'string' && data.headImageDataUrl.length > 0
-            ? data.headImageDataUrl
+            ? normalizeHeadImageUrl(data.headImageDataUrl)
             : undefined;
         const outfit =
           typeof data.outfitVariant === 'number'
@@ -207,8 +208,18 @@ export async function fetchUserMatches(uid: string): Promise<MatchRecord[]> {
           neelaTeamName: typeof data.neelaTeamName === 'string' ? data.neelaTeamName : 'Neela',
           lalScore: typeof data.lalScore === 'number' ? data.lalScore : 0,
           neelaScore: typeof data.neelaScore === 'number' ? data.neelaScore : 0,
-          lalPlayers: data.lalPlayers as [PlayerSnapshot, PlayerSnapshot],
-          neelaPlayers: data.neelaPlayers as [PlayerSnapshot, PlayerSnapshot],
+          lalPlayers: Array.isArray(data.lalPlayers)
+            ? (data.lalPlayers.map((p: PlayerSnapshot) => ({
+                ...p,
+                headImageDataUrl: normalizeHeadImageUrl(p?.headImageDataUrl),
+              })) as [PlayerSnapshot, PlayerSnapshot])
+            : (data.lalPlayers as [PlayerSnapshot, PlayerSnapshot]),
+          neelaPlayers: Array.isArray(data.neelaPlayers)
+            ? (data.neelaPlayers.map((p: PlayerSnapshot) => ({
+                ...p,
+                headImageDataUrl: normalizeHeadImageUrl(p?.headImageDataUrl),
+              })) as [PlayerSnapshot, PlayerSnapshot])
+            : (data.neelaPlayers as [PlayerSnapshot, PlayerSnapshot]),
           boards: Array.isArray(data.boards) ? data.boards : [],
         };
       })

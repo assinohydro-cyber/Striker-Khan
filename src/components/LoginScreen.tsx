@@ -36,6 +36,8 @@ function mapAuthError(err: unknown): string {
       return 'Google sign-in popup was closed. Please try again.';
     case 'auth/popup-blocked':
       return 'Popup was blocked by your browser. Please allow popups and try again.';
+    case 'auth/unauthorized-domain':
+      return 'This website domain is not yet authorized for Google sign-in. Add it in Firebase Console → Authentication → Settings → Authorized domains.';
     case 'auth/operation-not-allowed':
       return 'Email & password sign-in is not enabled yet in Firebase Console. Use Continue with Google, or enable Email/Password under Authentication → Sign-in method.';
     case 'auth/invalid-credential':

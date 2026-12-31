@@ -26,6 +26,7 @@ import {
   uploadPrivateUserSoundToCloud,
   upsertUserCloudOverride,
 } from './userCloudData';
+import { normalizeHeadImageUrl } from './defaultCharacters';
 
 const PLAYERS_BASE_KEY = 'striker_khan_players_v1';
 const MATCHES_BASE_KEY = 'striker_khan_matches_v1';
@@ -93,7 +94,11 @@ export function loadPlayers(uidOverride?: string | null): Player[] {
     const raw = localStorage.getItem(scopedKey(PLAYERS_BASE_KEY, uidOverride));
     if (!raw) return [];
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
+    if (!Array.isArray(parsed)) return [];
+    return parsed.map((p: Player) => ({
+      ...p,
+      headImageDataUrl: normalizeHeadImageUrl(p?.headImageDataUrl),
+    }));
   } catch {
     return [];
   }
@@ -114,7 +119,22 @@ export function loadMatches(uidOverride?: string | null): MatchRecord[] {
     const raw = localStorage.getItem(scopedKey(MATCHES_BASE_KEY, uidOverride));
     if (!raw) return [];
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
+    if (!Array.isArray(parsed)) return [];
+    return parsed.map((m: MatchRecord) => ({
+      ...m,
+      lalPlayers: Array.isArray(m?.lalPlayers)
+        ? (m.lalPlayers.map((p) => ({
+            ...p,
+            headImageDataUrl: normalizeHeadImageUrl(p?.headImageDataUrl),
+          })) as MatchRecord['lalPlayers'])
+        : m.lalPlayers,
+      neelaPlayers: Array.isArray(m?.neelaPlayers)
+        ? (m.neelaPlayers.map((p) => ({
+            ...p,
+            headImageDataUrl: normalizeHeadImageUrl(p?.headImageDataUrl),
+          })) as MatchRecord['neelaPlayers'])
+        : m.neelaPlayers,
+    }));
   } catch {
     return [];
   }

@@ -54,10 +54,19 @@ function installMediaPipeLogFilter() {
   };
 }
 
+function resolvePublicAsset(relativePath: string): string {
+  if (typeof document !== 'undefined' && document.baseURI) {
+    return new URL(relativePath, document.baseURI).href;
+  }
+  return `./${relativePath}`;
+}
+
 function getVisionFileset() {
   installMediaPipeLogFilter();
   if (!visionFilesetPromise) {
-    visionFilesetPromise = FilesetResolver.forVisionTasks('/mediapipe/wasm');
+    visionFilesetPromise = FilesetResolver.forVisionTasks(
+      resolvePublicAsset('mediapipe/wasm').replace(/\/$/, '')
+    );
   }
   return visionFilesetPromise;
 }
@@ -69,7 +78,7 @@ async function getSegmenter(): Promise<ImageSegmenter | null> {
         const fileset = await getVisionFileset();
         return await ImageSegmenter.createFromOptions(fileset, {
           baseOptions: {
-            modelAssetPath: '/mediapipe/selfie_multiclass_256x256.tflite',
+            modelAssetPath: resolvePublicAsset('mediapipe/selfie_multiclass_256x256.tflite'),
           },
           runningMode: 'IMAGE',
           outputCategoryMask: false,
@@ -90,7 +99,7 @@ async function getFaceDetector(): Promise<FaceDetector | null> {
         const fileset = await getVisionFileset();
         return await FaceDetector.createFromOptions(fileset, {
           baseOptions: {
-            modelAssetPath: '/mediapipe/blaze_face_short_range.tflite',
+            modelAssetPath: resolvePublicAsset('mediapipe/blaze_face_short_range.tflite'),
           },
           runningMode: 'IMAGE',
           minDetectionConfidence: 0.45,
