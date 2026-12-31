@@ -1252,6 +1252,9 @@ export default function App() {
           onOpenPastMatches={() => setPastModalOpen(true)}
           onOpenSoundStudio={() => setSoundModalOpen(true)}
           onExitMatch={() => setScreen('SETUP')}
+          shortcutsDisabled={
+            playerModalOpen || soundModalOpen || charactersModalOpen || pastModalOpen
+          }
         />
       )}
 

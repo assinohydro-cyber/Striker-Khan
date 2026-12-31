@@ -622,6 +622,13 @@
   }
 }
 
+@media (min-width: 1024px) and (max-height: 760px) {
+  .attan-stage {
+    --orbit-rx: 192px;
+    --orbit-base-scale: 0.96;
+  }
+}
+
 .anim-attan-orbit-a {
   animation: attanOrbit 9.2s linear infinite;
 }

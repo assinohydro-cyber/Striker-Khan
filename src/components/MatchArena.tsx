@@ -27,6 +27,7 @@ interface MatchArenaProps {
   onOpenPastMatches: () => void;
   onOpenSoundStudio: () => void;
   onExitMatch: () => void;
+  shortcutsDisabled?: boolean;
 }
 
 const MOCK_PHRASES = [
@@ -81,6 +82,7 @@ export const MatchArena: React.FC<MatchArenaProps> = ({
   onOpenPastMatches,
   onOpenSoundStudio,
   onExitMatch,
+  shortcutsDisabled = false,
 }) => {
   const [activeReaction, setActiveReaction] = useState<ActiveReactionState | null>(null);
   const [customTeamInput, setCustomTeamInput] = useState<TeamId | null>(null);
@@ -318,6 +320,65 @@ export const MatchArena: React.FC<MatchArenaProps> = ({
   const lastBoard = boards[boards.length - 1];
 
   const isWidescreen = viewport.w >= 900 && viewport.w > viewport.h;
+  const nextRemoteTeam: TeamId | null = lastBoard
+    ? lastBoard.teamId === 'lal'
+      ? 'neela'
+      : 'lal'
+    : null;
+
+  const handleScoreTapRef = useRef(handleScoreTap);
+  useEffect(() => {
+    handleScoreTapRef.current = handleScoreTap;
+  });
+
+  // TV-only remote number keys (1–9): automatically score for the alternating next team
+  useEffect(() => {
+    if (!isWidescreen) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (
+        !nextRemoteTeam ||
+        shortcutsDisabled ||
+        confirmExit ||
+        editingTeam !== null ||
+        customTeamInput !== null ||
+        e.ctrlKey ||
+        e.metaKey ||
+        e.altKey ||
+        e.repeat
+      ) {
+        return;
+      }
+
+      const target = e.target as HTMLElement | null;
+      if (target) {
+        const tag = target.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target.isContentEditable) {
+          return;
+        }
+      }
+
+      let digit = 0;
+      if (e.key >= '1' && e.key <= '9') {
+        digit = parseInt(e.key, 10);
+      } else if (/^(Digit|Numpad)[1-9]$/.test(e.code)) {
+        digit = parseInt(e.code.slice(-1), 10);
+      } else if (e.keyCode >= 49 && e.keyCode <= 57) {
+        digit = e.keyCode - 48;
+      } else if (e.keyCode >= 97 && e.keyCode <= 105) {
+        digit = e.keyCode - 96;
+      }
+
+      if (digit >= 1 && digit <= 9) {
+        e.preventDefault();
+        handleScoreTapRef.current(nextRemoteTeam, digit);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isWidescreen, nextRemoteTeam, shortcutsDisabled, confirmExit, editingTeam, customTeamInput]);
+
   const clampNum = (min: number, val: number, max: number) => Math.max(min, Math.min(max, val));
 
   const tvHeaderReserve = clampNum(44, viewport.h * 0.068, 54);
@@ -341,18 +402,35 @@ export const MatchArena: React.FC<MatchArenaProps> = ({
     const rawName = isLal ? teamNames.lal : teamNames.neela;
     const bgHex = isLal ? '#E12D39' : '#1D56E2';
     const isWide = mode === 'wide';
+    const isNextRemote = isWide && nextRemoteTeam === teamId;
 
     return (
       <div
         className={`${
           isWide
-            ? `w-full rounded-3xl border-3 border-[#18192B] ${
+            ? `w-full rounded-3xl ${
+                isNextRemote
+                  ? 'border-4 border-[#F6CA38] ring-4 ring-[#18192B]'
+                  : 'border-3 border-[#18192B]'
+              } ${
                 tvLargeScale ? 'p-3.5' : 'p-2.5'
-              } shadow-[0_5px_0_#18192B]`
+              } shadow-[0_5px_0_#18192B] transition-transform duration-150 ${
+                isNextRemote ? 'scale-[1.03]' : ''
+              }`
             : 'rounded-2xl sm:rounded-3xl border-3 border-[#18192B] p-1.5 sm:p-2.5 shadow-[0_4px_0_#18192B]'
         }`}
         style={{ backgroundColor: bgHex }}
       >
+        {isNextRemote && (
+          <div className="flex justify-center mb-1.5">
+            <span
+              style={{ backgroundColor: '#F6CA38', backgroundImage: 'linear-gradient(#F6CA38, #F6CA38)', color: '#18192B' }}
+              className="rounded-full border-2 border-[#18192B] px-2.5 py-0.5 text-[10px] font-black tracking-wider uppercase whitespace-nowrap shadow-[0_2px_0_#18192B]"
+            >
+              Next · 1–9
+            </span>
+          </div>
+        )}
         <div
           className={`flex items-center ${
             isWide ? 'justify-center mb-3 min-h-[30px]' : 'justify-between mb-1.5 min-h-[24px] sm:min-h-[26px]'
@@ -1196,6 +1274,25 @@ export const MatchArena: React.FC<MatchArenaProps> = ({
                 >
                   {lastBoard.teamId === 'lal' ? lalLabel : neelaLabel} +{lastBoard.points}
                 </strong>
+              </span>
+            )}
+            {isWidescreen && (
+              <span className="text-[11px] sm:text-xs font-bold text-[#4B4D63] whitespace-nowrap">
+                ·{' '}
+                {nextRemoteTeam ? (
+                  <>
+                    Remote 1–9 →{' '}
+                    <strong
+                      className={
+                        nextRemoteTeam === 'lal' ? 'text-[#E12D39]' : 'text-[#1D56E2]'
+                      }
+                    >
+                      {nextRemoteTeam === 'lal' ? lalLabel : neelaLabel}
+                    </strong>
+                  </>
+                ) : (
+                  'Tap first team to start 1–9'
+                )}
               </span>
             )}
           </div>

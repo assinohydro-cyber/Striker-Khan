@@ -109,7 +109,7 @@ export const VictoryScreen: React.FC<VictoryScreenProps> = ({
 
   return (
     <div
-      className="relative min-h-screen overflow-hidden flex flex-col items-center justify-between px-4 py-3.5 sm:py-5"
+      className="relative min-h-screen lg:h-dvh overflow-hidden flex flex-col items-center justify-between lg:justify-center px-4 py-3.5 sm:py-5 lg:py-2.5"
       style={{ backgroundColor: bgMain }}
     >
       {/* Rotating Sunburst Rays */}
@@ -129,10 +129,11 @@ export const VictoryScreen: React.FC<VictoryScreenProps> = ({
       />
 
       {/* Top Audio Controls */}
-      <div className="relative z-20 w-full max-w-5xl flex items-center justify-end gap-2">
+      <div className="relative lg:absolute lg:top-3 lg:right-5 z-20 w-full max-w-5xl lg:w-auto flex items-center justify-end gap-2">
         <button
           type="button"
           onClick={onOpenSoundStudio}
+          style={{ backgroundColor: '#FFFFFF', backgroundImage: 'linear-gradient(#FFFFFF, #FFFFFF)', color: '#18192B' }}
           className="comic-btn bg-white text-[#18192B] px-3.5 h-10 rounded-full text-xs font-bold flex items-center gap-1.5"
         >
           <Music className="w-3.5 h-3.5 text-[#E12D39]" />
@@ -142,6 +143,7 @@ export const VictoryScreen: React.FC<VictoryScreenProps> = ({
           type="button"
           onClick={onToggleMute}
           aria-label={soundPrefs.muted ? 'Unmute victory music' : 'Mute victory music'}
+          style={{ backgroundColor: '#FFFFFF', backgroundImage: 'linear-gradient(#FFFFFF, #FFFFFF)', color: '#18192B' }}
           className="comic-btn bg-white text-[#18192B] w-10 h-10 rounded-full flex items-center justify-center"
         >
           {soundPrefs.muted ? (
@@ -153,24 +155,28 @@ export const VictoryScreen: React.FC<VictoryScreenProps> = ({
       </div>
 
       {/* Main Celebration Centerpiece */}
-      <main className="relative z-20 w-full max-w-2xl lg:max-w-4xl flex flex-col items-center text-center my-auto py-2">
-        <div className="comic-btn bg-[#F6CA38] text-[#18192B] w-16 h-11 sm:w-20 sm:h-14 lg:w-24 lg:h-16 rounded-full flex items-center justify-center mb-2.5 sm:mb-3">
-          <Trophy className="w-6 h-6 sm:w-8 sm:h-8 lg:w-9 lg:h-9 stroke-[2.5]" />
+      <main className="relative z-20 w-full max-w-2xl lg:max-w-5xl flex flex-col items-center text-center my-auto lg:my-0 py-2 lg:py-0">
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-center lg:gap-4">
+          <div className="comic-btn bg-[#F6CA38] text-[#18192B] w-16 h-11 sm:w-20 sm:h-14 lg:w-16 lg:h-12 rounded-full flex items-center justify-center mb-2.5 sm:mb-3 lg:mb-0 mx-auto lg:mx-0 shrink-0">
+            <Trophy className="w-6 h-6 sm:w-8 sm:h-8 lg:w-7 lg:h-7 stroke-[2.5]" />
+          </div>
+
+          <div className="lg:text-left">
+            <p className="text-[11px] sm:text-sm lg:text-xs font-extrabold tracking-[0.2em] text-white/95 uppercase">
+              Champions · Pashto Attan Dance
+            </p>
+
+            <h1 className="font-display text-3xl sm:text-5xl lg:text-5xl font-bold text-white drop-shadow-[0_4px_0_#18192B] mt-0.5 lg:mt-0 leading-tight">
+              {teamNames[winner]} win!
+            </h1>
+          </div>
         </div>
 
-        <p className="text-[11px] sm:text-sm lg:text-base font-extrabold tracking-[0.2em] text-white/95 uppercase">
-          Champions · Pashto Attan Dance
-        </p>
-
-        <h1 className="font-display text-3xl sm:text-5xl lg:text-6xl font-bold text-white drop-shadow-[0_4px_0_#18192B] mt-0.5">
-          {teamNames[winner]} win!
-        </h1>
-
         {/* 2.5D Depth Stage: Far Background Crying Losers + Central Campfire + Winners Dancing Attan Around Fire */}
-        <div className="relative w-full max-w-lg sm:max-w-xl lg:max-w-3xl h-[265px] sm:h-[315px] lg:h-[385px] mt-2 sm:mt-4 attan-stage">
+        <div className="relative w-full max-w-lg sm:max-w-xl lg:max-w-4xl h-[265px] sm:h-[315px] lg:h-[clamp(260px,54vh,390px)] mt-2 sm:mt-4 lg:mt-2 attan-stage">
           {/* Far Background Plane: Losing Team Crying in the Distance Behind the Fire Circle */}
-          <div className="absolute inset-x-0 bottom-[45%] sm:bottom-[46%] lg:bottom-[45%] z-10 flex flex-col items-center pointer-events-none">
-            <div className="flex items-end justify-center gap-1 sm:gap-7 lg:gap-14 opacity-90 scale-[0.68] sm:scale-[0.8] lg:scale-[0.98] origin-bottom">
+          <div className="absolute inset-x-0 bottom-[45%] sm:bottom-[46%] lg:bottom-[44%] z-10 flex flex-col items-center pointer-events-none">
+            <div className="flex items-end justify-center gap-1 sm:gap-7 lg:gap-14 opacity-90 scale-[0.68] sm:scale-[0.8] lg:scale-[0.86] xl:scale-[0.95] origin-bottom">
               <BobbleheadAvatar
                 name={losers[0].name}
                 headImageDataUrl={losers[0].headImageDataUrl}
@@ -329,52 +335,59 @@ export const VictoryScreen: React.FC<VictoryScreenProps> = ({
           </div>
         </div>
 
-        {/* Score Summary Pill */}
-        <div className="mt-4 sm:mt-6 inline-flex items-center gap-3 rounded-full border-3 border-[#18192B] bg-[#FFFDF6] px-6 py-2 lg:px-8 lg:py-2.5 shadow-[0_5px_0_#18192B]">
-          <span
-            className={`font-display text-2xl sm:text-3xl lg:text-4xl font-bold tabular-nums ${
-              winner === 'lal' ? 'text-[#E12D39]' : 'text-[#1D56E2]'
-            }`}
+        {/* Score Summary Pill & Action Buttons (side-by-side on TV widescreen, stacked on mobile) */}
+        <div className="mt-4 sm:mt-6 lg:mt-3 w-full flex flex-col lg:flex-row items-center justify-center gap-4 sm:gap-5 lg:gap-4">
+          <div
+            style={{ backgroundColor: '#FFFDF6', backgroundImage: 'linear-gradient(#FFFDF6, #FFFDF6)', color: '#18192B' }}
+            className="inline-flex items-center gap-3 rounded-full border-3 border-[#18192B] bg-[#FFFDF6] px-6 py-2 lg:px-7 lg:py-1.5 shadow-[0_5px_0_#18192B] shrink-0"
           >
-            {winScore}
-          </span>
-          <span className="text-sm lg:text-base font-bold text-[#4B4D63]">to</span>
-          <span
-            className={`font-display text-2xl sm:text-3xl lg:text-4xl font-bold tabular-nums ${
-              winner === 'lal' ? 'text-[#1D56E2]' : 'text-[#E12D39]'
-            }`}
-          >
-            {loseScore}
-          </span>
-          <span className="text-sm lg:text-base font-semibold text-[#4B4D63] tabular-nums pl-1">
-            {totalBoards} {totalBoards === 1 ? 'board' : 'boards'}
-          </span>
-        </div>
+            <span
+              className={`font-display text-2xl sm:text-3xl lg:text-3xl font-bold tabular-nums ${
+                winner === 'lal' ? 'text-[#E12D39]' : 'text-[#1D56E2]'
+              }`}
+            >
+              {winScore}
+            </span>
+            <span className="text-sm lg:text-base font-bold text-[#4B4D63]">to</span>
+            <span
+              className={`font-display text-2xl sm:text-3xl lg:text-3xl font-bold tabular-nums ${
+                winner === 'lal' ? 'text-[#1D56E2]' : 'text-[#E12D39]'
+              }`}
+            >
+              {loseScore}
+            </span>
+            <span className="text-sm lg:text-base font-semibold text-[#4B4D63] tabular-nums pl-1 whitespace-nowrap">
+              {totalBoards} {totalBoards === 1 ? 'board' : 'boards'}
+            </span>
+          </div>
 
-        {/* Action Buttons */}
-        <div className="mt-4 sm:mt-5 w-full max-w-md lg:max-w-lg flex items-center gap-3">
-          <button
-            type="button"
-            onClick={() => {
-              soundEngine.stopWinMusic();
-              onRematch();
-            }}
-            className="comic-btn flex-1 bg-[#F6CA38] text-[#18192B] py-3 px-5 rounded-full text-base sm:text-lg font-bold flex items-center justify-center gap-2 min-h-[50px]"
-          >
-            <RotateCcw className="w-5 h-5 stroke-[2.5]" />
-            Rematch
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              soundEngine.stopWinMusic();
-              onNewTeams();
-            }}
-            className="comic-btn bg-white text-[#18192B] py-3 px-4 sm:px-6 rounded-full text-sm sm:text-base font-bold flex items-center justify-center gap-2 whitespace-nowrap min-h-[50px]"
-          >
-            <Users className="w-4 h-4 sm:w-5 sm:h-5" />
-            New teams
-          </button>
+          {/* Action Buttons */}
+          <div className="w-full max-w-md lg:w-auto lg:max-w-none flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => {
+                soundEngine.stopWinMusic();
+                onRematch();
+              }}
+              style={{ backgroundColor: '#F6CA38', backgroundImage: 'linear-gradient(#F6CA38, #F6CA38)', color: '#18192B' }}
+              className="comic-btn flex-1 lg:flex-none lg:min-w-[175px] bg-[#F6CA38] text-[#18192B] py-3 lg:py-2 px-5 rounded-full text-base sm:text-lg font-bold flex items-center justify-center gap-2 min-h-[50px] lg:min-h-[48px]"
+            >
+              <RotateCcw className="w-5 h-5 stroke-[2.5]" />
+              Rematch
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                soundEngine.stopWinMusic();
+                onNewTeams();
+              }}
+              style={{ backgroundColor: '#FFFFFF', backgroundImage: 'linear-gradient(#FFFFFF, #FFFFFF)', color: '#18192B' }}
+              className="comic-btn bg-white text-[#18192B] py-3 lg:py-2 px-4 sm:px-6 rounded-full text-sm sm:text-base font-bold flex items-center justify-center gap-2 whitespace-nowrap min-h-[50px] lg:min-h-[48px]"
+            >
+              <Users className="w-4 h-4 sm:w-5 sm:h-5" />
+              New teams
+            </button>
+          </div>
         </div>
       </main>
     </div>
