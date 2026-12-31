@@ -224,7 +224,7 @@ export default function App() {
     setSoundPrefs(cachedPrefs);
     soundEngine.setPrefs(cachedPrefs);
     setCustomTargetInput(
-      cachedDraft.targetScore !== 25 && cachedDraft.targetScore !== 29
+      cachedDraft.targetScore !== 24 && cachedDraft.targetScore !== 25
         ? String(cachedDraft.targetScore)
         : ''
     );
@@ -343,7 +343,7 @@ export default function App() {
         saveSoundPrefs(finalPrefs, uid);
         soundEngine.setPrefs(finalPrefs);
         setCustomTargetInput(
-          finalDraft.targetScore !== 25 && finalDraft.targetScore !== 29
+          finalDraft.targetScore !== 24 && finalDraft.targetScore !== 25
             ? String(finalDraft.targetScore)
             : ''
         );
@@ -856,12 +856,12 @@ export default function App() {
   return (
     <>
       {screen === 'SETUP' && (
-        <div className="min-h-screen bg-carrom-dots pb-10">
-          <div className="w-full max-w-5xl xl:max-w-6xl 2xl:max-w-[1600px] mx-auto px-3 sm:px-6 lg:px-10 2xl:px-14 pt-4 sm:pt-7 2xl:pt-10">
+        <div className="min-h-screen lg:h-dvh lg:overflow-hidden bg-carrom-dots pb-10 lg:pb-3 lg:flex lg:flex-col lg:justify-center">
+          <div className="w-full max-w-5xl xl:max-w-6xl 2xl:max-w-[1600px] mx-auto px-3 sm:px-6 lg:px-8 pt-4 sm:pt-7 lg:pt-2">
             {/* Top Header */}
-            <header className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 sm:gap-4">
-              <div className="flex items-center sm:items-start gap-3 sm:gap-4 min-w-0">
-                <div className="w-12 h-12 sm:w-16 sm:h-16 2xl:w-20 2xl:h-20 rounded-xl sm:rounded-2xl border-[3px] border-[#18192B] bg-[#18192B] shadow-[0_4px_0_#18192B] overflow-hidden shrink-0">
+            <header className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 sm:gap-4 lg:gap-3">
+              <div className="flex items-center sm:items-start lg:items-center gap-3 sm:gap-4 lg:gap-3 min-w-0">
+                <div className="w-12 h-12 sm:w-16 sm:h-16 lg:w-12 lg:h-12 xl:w-14 xl:h-14 rounded-xl sm:rounded-2xl border-[3px] border-[#18192B] bg-[#18192B] shadow-[0_4px_0_#18192B] overflow-hidden shrink-0">
                   <img
                     src={strikerLogoImg}
                     alt="Striker Khan 3D fiery striker emblem with Rabab and Pagrri"
@@ -870,11 +870,11 @@ export default function App() {
                   />
                 </div>
                 <div className="min-w-0">
-                  <h1 className="font-display text-3xl sm:text-5xl 2xl:text-6xl font-bold leading-[0.98] tracking-tight">
+                  <h1 className="font-display text-3xl sm:text-5xl lg:text-3xl xl:text-4xl font-bold leading-[0.98] tracking-tight">
                     <span className="text-[#18192B]">Striker </span>
                     <span className="text-[#E12D39]">Khan</span>
                   </h1>
-                  <p className="mt-1 sm:mt-1.5 text-xs sm:text-base 2xl:text-lg font-medium text-[#3B3C4E] max-w-md 2xl:max-w-xl">
+                  <p className="mt-1 sm:mt-1.5 lg:mt-0.5 text-xs sm:text-base lg:text-xs xl:text-sm font-medium text-[#3B3C4E] max-w-md lg:max-w-none lg:truncate">
                     Pick your teams. Partners sit across the board. Snap selfies for funny bobbleheads!
                   </p>
                 </div>
@@ -941,14 +941,17 @@ export default function App() {
             </header>
 
             {guestMode && (
-              <div className="mt-3 sm:mt-4 rounded-2xl border-2 border-[#18192B] bg-[#FFF5CC] px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm 2xl:text-base font-semibold text-[#18192B]">
+              <div
+                style={{ backgroundColor: '#FFF5CC', backgroundImage: 'linear-gradient(#FFF5CC, #FFF5CC)', color: '#18192B' }}
+                className="mt-3 sm:mt-4 lg:mt-2 rounded-2xl border-2 border-[#18192B] bg-[#FFF5CC] px-3.5 py-2 lg:py-1 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm lg:text-xs font-semibold text-[#18192B]"
+              >
                 <span>
                   Guest Mode — Default audio works, but characters, match scores &amp; added music won&apos;t be saved after you leave.
                 </span>
                 <button
                   type="button"
                   onClick={handleExitGuestMode}
-                  className="text-xs sm:text-sm font-bold text-[#1D56E2] hover:underline shrink-0"
+                  className="text-xs sm:text-sm lg:text-xs font-bold text-[#1D56E2] hover:underline shrink-0"
                 >
                   Sign in to save
                 </button>
@@ -956,7 +959,7 @@ export default function App() {
             )}
 
             {/* Two Team Selection Cards */}
-            <div className="mt-5 sm:mt-6 2xl:mt-8 grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5 2xl:gap-8 items-stretch">
+            <div className="mt-5 sm:mt-6 lg:mt-3 grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5 lg:gap-4 items-stretch">
               {(['lal', 'neela'] as TeamId[]).map((teamId) => {
                 const isLal = teamId === 'lal';
                 const teamLabel = draft.teamNames[teamId];
@@ -966,10 +969,10 @@ export default function App() {
                 return (
                   <section
                     key={teamId}
-                    className="comic-card rounded-[24px] sm:rounded-[28px] p-4 sm:p-5 2xl:p-7 flex flex-col justify-between"
+                    className="comic-card rounded-[24px] sm:rounded-[28px] p-4 sm:p-5 lg:p-3.5 flex flex-col justify-between"
                   >
                     <div>
-                      <div className="flex items-center gap-2.5 mb-4 min-h-[36px]">
+                      <div className="flex items-center gap-2.5 mb-4 lg:mb-2 min-h-[36px] lg:min-h-[30px]">
                         <span
                           aria-hidden="true"
                           className="w-3.5 h-3.5 rounded-full border-2 border-[#18192B] shrink-0"
@@ -1031,7 +1034,7 @@ export default function App() {
                         )}
                       </div>
 
-                      <div className="space-y-3 sm:space-y-3.5 2xl:space-y-4">
+                      <div className="space-y-3 sm:space-y-3.5 lg:space-y-2.5">
                         {([0, 1] as const).map((slotIdx) => {
                           const selectedId = slots[slotIdx];
                           const player = getPlayerById(selectedId);
@@ -1039,7 +1042,8 @@ export default function App() {
                           return (
                             <div
                               key={slotIdx}
-                              className="rounded-2xl bg-[#F4F0DF] px-3 py-3.5 sm:py-4 2xl:px-5 2xl:py-5 flex items-center gap-3 2xl:gap-4"
+                              style={{ backgroundColor: '#F4F0DF', backgroundImage: 'linear-gradient(#F4F0DF, #F4F0DF)' }}
+                              className="rounded-2xl bg-[#F4F0DF] px-3 py-3.5 sm:py-4 lg:py-1.5 lg:px-3 flex items-center gap-3"
                             >
                               <BobbleheadAvatar
                                 name={player?.name}
@@ -1049,13 +1053,13 @@ export default function App() {
                                 emptyPlaceholder={!player}
                                 showNameBadge={false}
                                 size="sm"
-                                className="shrink-0 2xl:scale-110"
+                                className="shrink-0 lg:scale-[0.76] lg:-my-3"
                               />
 
                               <div className="flex-1 min-w-0">
                                 <label
                                   htmlFor={`${teamId}-p${slotIdx}`}
-                                  className="block text-[11px] 2xl:text-xs font-extrabold tracking-wider text-[#585A70] uppercase mb-1"
+                                  className="block text-[11px] font-extrabold tracking-wider text-[#585A70] uppercase mb-1 lg:mb-0.5"
                                 >
                                   Player {slotIdx + 1}
                                 </label>
@@ -1066,7 +1070,8 @@ export default function App() {
                                     onChange={(e) =>
                                       handleSelectSlot(teamId, slotIdx, e.target.value)
                                     }
-                                    className="w-full min-w-0 rounded-full border-2 border-[#18192B] bg-white px-3.5 py-2 text-sm 2xl:text-base font-bold text-[#18192B] focus:outline-none focus:ring-2 focus:ring-[#F6CA38] min-h-[44px] 2xl:min-h-[52px] truncate cursor-pointer"
+                                    style={{ backgroundColor: '#FFFFFF', color: '#18192B' }}
+                                    className="w-full min-w-0 rounded-full border-2 border-[#18192B] bg-white px-3.5 py-2 lg:py-1.5 text-sm font-bold text-[#18192B] focus:outline-none focus:ring-2 focus:ring-[#F6CA38] min-h-[44px] lg:min-h-[40px] truncate cursor-pointer"
                                   >
                                     <option value="">Choose player...</option>
                                     {players.map((p) => (
@@ -1111,13 +1116,13 @@ export default function App() {
             </div>
 
             {/* Bottom Row: Compact Single-Line Winning Score + Sound Studio & Start Match */}
-            <div className="mt-4 sm:mt-5 2xl:mt-7 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 2xl:gap-8 items-stretch">
-              <section className="lg:col-span-6 comic-card rounded-[24px] sm:rounded-[28px] px-3.5 py-3 sm:px-5 sm:py-4 2xl:px-7 2xl:py-6 flex items-center justify-between gap-2 sm:gap-4">
-                <h2 className="font-display text-[15px] sm:text-xl 2xl:text-2xl font-bold text-[#18192B] leading-tight whitespace-nowrap">
+            <div className="mt-4 sm:mt-5 lg:mt-3 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 lg:gap-4 items-stretch">
+              <section className="lg:col-span-5 comic-card rounded-[24px] sm:rounded-[28px] px-3.5 py-3 sm:px-5 sm:py-4 lg:px-4 lg:py-2.5 flex items-center justify-between gap-2 sm:gap-3">
+                <h2 className="font-display text-[15px] sm:text-xl lg:text-lg font-bold text-[#18192B] leading-tight whitespace-nowrap">
                   Winning score
                 </h2>
-                <div className="flex items-center gap-1.5 sm:gap-2.5 2xl:gap-3 shrink-0">
-                  {[25, 29].map((scoreOpt) => {
+                <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                  {[24, 25].map((scoreOpt) => {
                     const isActive =
                       draft.targetScore === scoreOpt && customTargetInput === '';
                     return (
@@ -1128,7 +1133,7 @@ export default function App() {
                           setCustomTargetInput('');
                           setDraft((p) => ({ ...p, targetScore: scoreOpt }));
                         }}
-                        className={`comic-btn px-3 sm:px-5 2xl:px-7 h-10 sm:h-11 2xl:h-14 rounded-full text-sm sm:text-lg 2xl:text-xl font-extrabold tabular-nums ${
+                        className={`comic-btn px-3 sm:px-4 lg:px-4 h-10 sm:h-11 lg:h-10 rounded-full text-sm sm:text-lg lg:text-base font-extrabold tabular-nums ${
                           isActive
                             ? 'bg-[#18192B] text-white'
                             : 'bg-white text-[#18192B]'
@@ -1154,7 +1159,7 @@ export default function App() {
                         setDraft((p) => ({ ...p, targetScore: Math.min(150, parsed) }));
                       }
                     }}
-                    className={`w-[68px] sm:w-24 2xl:w-28 h-10 sm:h-11 2xl:h-14 rounded-full border-2 border-[#18192B] px-2 text-center text-xs sm:text-base 2xl:text-lg font-extrabold tabular-nums focus:outline-none focus:ring-2 focus:ring-[#F6CA38] ${
+                    className={`w-[68px] sm:w-24 lg:w-20 h-10 sm:h-11 lg:h-10 rounded-full border-2 border-[#18192B] px-2 text-center text-xs sm:text-base lg:text-sm font-extrabold tabular-nums focus:outline-none focus:ring-2 focus:ring-[#F6CA38] ${
                       customTargetInput !== ''
                         ? 'bg-[#18192B] text-white placeholder:text-white/70'
                         : 'bg-white text-[#18192B] placeholder:font-bold placeholder:text-[#585A70]'
@@ -1163,22 +1168,22 @@ export default function App() {
                 </div>
               </section>
 
-              <section className="lg:col-span-6 comic-card rounded-[24px] sm:rounded-[28px] p-4 sm:p-5 2xl:p-7 flex flex-col justify-between gap-3 2xl:gap-4">
-                <div className="flex items-center justify-between gap-2">
-                  <div>
-                    <h2 className="font-display text-lg 2xl:text-2xl font-bold text-[#18192B]">
+              <section className="lg:col-span-7 comic-card rounded-[24px] sm:rounded-[28px] p-4 sm:p-5 lg:px-4 lg:py-2.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <div className="flex items-center justify-between gap-2.5 lg:flex-1 min-w-0">
+                  <div className="min-w-0">
+                    <h2 className="font-display text-lg lg:text-base font-bold text-[#18192B] truncate">
                       Sound Effects &amp; Music
                     </h2>
-                    <p className="text-xs 2xl:text-sm text-[#4B4D63]">
+                    <p className="text-xs text-[#4B4D63] lg:truncate">
                       {customSounds.length > 0
-                        ? `${customSounds.length} sound & music clips ready — played randomly during play.`
-                        : 'Cloud defaults load automatically, or add your own custom audio.'}
+                        ? `${customSounds.length} clips ready`
+                        : 'Cloud defaults load automatically.'}
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={() => setSoundModalOpen(true)}
-                    className="comic-btn bg-[#F6CA38] text-[#18192B] px-3.5 2xl:px-5 py-2 rounded-full text-xs 2xl:text-sm font-bold shrink-0 min-h-[42px] 2xl:min-h-[48px]"
+                    className="comic-btn bg-[#F6CA38] text-[#18192B] px-3.5 py-2 lg:py-1.5 rounded-full text-xs font-bold shrink-0 min-h-[42px] lg:min-h-[38px]"
                   >
                     Manage
                   </button>
@@ -1188,19 +1193,19 @@ export default function App() {
                   type="button"
                   disabled={!hasFourDistinctPlayers}
                   onClick={handleStartMatch}
-                  className={`comic-btn w-full py-3.5 2xl:py-4 px-6 rounded-full text-lg 2xl:text-2xl font-bold flex items-center justify-center gap-2 min-h-[54px] 2xl:min-h-[64px] ${
+                  className={`comic-btn w-full lg:w-auto lg:min-w-[200px] py-3.5 lg:py-2 px-6 rounded-full text-lg lg:text-base font-bold flex items-center justify-center gap-2 min-h-[54px] lg:min-h-[46px] shrink-0 ${
                     hasFourDistinctPlayers
                       ? 'bg-[#E12D39] text-white'
                       : 'bg-[#EB9B52] text-white/85 border-[#18192B]/40 cursor-not-allowed'
                   }`}
                 >
-                  <Play className="w-5 h-5 2xl:w-6 2xl:h-6 fill-current" />
+                  <Play className="w-5 h-5 fill-current" />
                   Start match
                 </button>
               </section>
             </div>
 
-            <div className="mt-4 text-center space-y-2">
+            <div className="mt-4 lg:mt-2.5 text-center space-y-2 lg:space-y-0 lg:flex lg:items-center lg:justify-center lg:gap-4">
               {!hasFourDistinctPlayers && (
                 <p className="text-xs sm:text-sm font-semibold text-[#3B3C4E]">
                   Choose 4 different players to start.
@@ -1211,7 +1216,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setCharactersModalOpen(true)}
-                  className="comic-btn bg-white text-[#18192B] px-4 py-2 rounded-full text-xs sm:text-sm 2xl:text-base font-bold inline-flex items-center gap-1.5"
+                  className="comic-btn bg-white text-[#18192B] px-4 py-2 lg:py-1.5 rounded-full text-xs sm:text-sm font-bold inline-flex items-center gap-1.5"
                 >
                   <Users className="w-4 h-4 text-[#1D56E2]" />
                   <span>Manage Characters ({players.length})</span>

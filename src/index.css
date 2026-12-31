@@ -1,6 +1,13 @@
 @import "tailwindcss";
 
 @layer base {
+  :root,
+  html,
+  body {
+    color-scheme: light only;
+    forced-color-adjust: none;
+  }
+
   :root {
     --font-display: 'Fredoka', system-ui, -apple-system, sans-serif;
     --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
@@ -45,6 +52,8 @@
 /* Comic ink border & hard tactile offset shadow */
 .comic-card {
   background-color: #fffdf6;
+  background-image: linear-gradient(#fffdf6, #fffdf6);
+  color: #18192b;
   border: 3px solid #18192b;
   box-shadow: 0 5px 0 #18192b;
 }

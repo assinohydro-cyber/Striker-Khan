@@ -174,11 +174,11 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-carrom-dots flex flex-col items-center justify-center p-4 sm:p-6">
-      <div className="w-full max-w-md xl:max-w-lg 2xl:max-w-xl space-y-5 2xl:space-y-6">
+    <div className="min-h-screen lg:h-dvh lg:overflow-hidden bg-carrom-dots flex flex-col items-center justify-center p-4 sm:p-6 lg:px-10 lg:py-4">
+      <div className="w-full max-w-md lg:max-w-5xl xl:max-w-6xl grid grid-cols-1 lg:grid-cols-2 gap-5 lg:gap-10 xl:gap-14 lg:items-center">
         {/* Arcade Title Crest */}
-        <div className="text-center space-y-2.5">
-          <div className="inline-flex items-center justify-center w-24 h-24 sm:w-28 sm:h-28 2xl:w-32 2xl:h-32 rounded-[28px] border-[3.5px] border-[#18192B] bg-[#18192B] shadow-[0_6px_0_#18192B] overflow-hidden">
+        <div className="text-center space-y-2.5 lg:space-y-4">
+          <div className="inline-flex items-center justify-center w-24 h-24 sm:w-28 sm:h-28 lg:w-36 lg:h-36 xl:w-44 xl:h-44 rounded-[28px] lg:rounded-[34px] border-[3.5px] border-[#18192B] bg-[#18192B] shadow-[0_6px_0_#18192B] overflow-hidden">
             <img
               src={strikerLogoImg}
               alt="Striker Khan blazing 3D carrom striker emblem with Rabab and Pagrri"
@@ -186,17 +186,17 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
               className="w-full h-full object-cover"
             />
           </div>
-          <h1 className="font-arcade text-4xl sm:text-5xl 2xl:text-6xl tracking-wider uppercase leading-none select-none">
+          <h1 className="font-arcade text-4xl sm:text-5xl lg:text-6xl xl:text-7xl tracking-wider uppercase leading-none select-none">
             <span className="arcade-word-striker block">STRIKER</span>
             <span className="arcade-word-khan block mt-0.5">KHAN</span>
           </h1>
-          <p className="text-xs sm:text-sm 2xl:text-base font-bold text-[#3B3C4E] max-w-sm 2xl:max-w-md mx-auto">
+          <p className="text-xs sm:text-sm lg:text-base xl:text-lg font-bold text-[#3B3C4E] max-w-sm lg:max-w-md mx-auto">
             Carrom Scoreboard, Bobbleheads &amp; Custom Sound FX
           </p>
         </div>
 
         {/* Main Login Card */}
-        <div className="comic-card rounded-[30px] p-5 sm:p-7 2xl:p-8 space-y-5">
+        <div className="comic-card rounded-[30px] p-5 sm:p-7 lg:p-6 xl:p-7 space-y-5 lg:space-y-3.5 lg:max-h-[calc(100dvh-2rem)] lg:overflow-y-auto">
           {unverifiedUser ? (
             <div className="space-y-4 text-center">
               <div className="w-12 h-12 rounded-2xl border-2 border-[#18192B] bg-[#F6CA38] flex items-center justify-center mx-auto">
@@ -289,7 +289,8 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                 type="button"
                 disabled={busy}
                 onClick={() => void handleGoogleLogin()}
-                className="comic-btn w-full bg-white text-[#18192B] hover:bg-[#FAF7EB] py-3.5 px-5 rounded-full text-sm sm:text-base font-bold flex items-center justify-center gap-3 min-h-[52px]"
+                style={{ backgroundColor: '#FFFFFF', backgroundImage: 'linear-gradient(#FFFFFF, #FFFFFF)', color: '#18192B' }}
+                className="comic-btn w-full bg-white text-[#18192B] hover:bg-[#FAF7EB] py-3.5 lg:py-3 px-5 rounded-full text-sm sm:text-base font-bold flex items-center justify-center gap-3 min-h-[52px] lg:min-h-[48px]"
               >
                 <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
                   <path
@@ -437,7 +438,8 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                   type="button"
                   disabled={busy}
                   onClick={onContinueAsGuest}
-                  className="comic-btn w-full bg-[#FAF7EB] text-[#18192B] hover:bg-[#F6CA38]/30 py-3 px-5 rounded-full text-sm sm:text-base font-bold flex items-center justify-center gap-2.5 min-h-[48px]"
+                  style={{ backgroundColor: '#FAF7EB', backgroundImage: 'linear-gradient(#FAF7EB, #FAF7EB)', color: '#18192B' }}
+                  className="comic-btn w-full bg-[#FAF7EB] text-[#18192B] hover:bg-[#F6CA38]/30 py-3 lg:py-2.5 px-5 rounded-full text-sm sm:text-base font-bold flex items-center justify-center gap-2.5 min-h-[48px] lg:min-h-[44px]"
                 >
                   <UserRoundCheck className="w-4 h-4 text-[#E12D39] shrink-0" />
                   <span>Continue as Guest</span>

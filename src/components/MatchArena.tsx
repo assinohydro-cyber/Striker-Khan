@@ -320,20 +320,20 @@ export const MatchArena: React.FC<MatchArenaProps> = ({
   const isWidescreen = viewport.w >= 900 && viewport.w > viewport.h;
   const clampNum = (min: number, val: number, max: number) => Math.max(min, Math.min(max, val));
 
-  const tvHeaderReserve = clampNum(54, viewport.h * 0.08, 64);
-  const tvStatusReserve = clampNum(54, viewport.h * 0.08, 64);
-  const tvAvailH = Math.max(360, viewport.h - tvHeaderReserve - tvStatusReserve - 12);
-  const tvWingWidth = Math.round(clampNum(132, viewport.w * 0.125, 210));
-  const tvHorizAvail = Math.max(420, viewport.w - tvWingWidth * 2 - 48);
-  // Board + top/bottom bobbleheads total height ≈ 1.48 * board; width ≈ 1.36 * board
+  const tvHeaderReserve = clampNum(44, viewport.h * 0.068, 54);
+  const tvStatusReserve = clampNum(44, viewport.h * 0.068, 54);
+  const tvAvailH = Math.max(360, viewport.h - tvHeaderReserve - tvStatusReserve - 8);
+  const tvWingWidth = Math.round(clampNum(116, viewport.w * 0.135, 200));
+  const tvHorizAvail = Math.max(460, viewport.w - tvWingWidth * 2 - 28);
+  // Board + hugging top/bottom bobbleheads total height ≈ 1.42 * board; width ≈ 1.56 * board
   const tvBoardSize = Math.round(
-    clampNum(250, Math.min(tvAvailH / 1.48, tvHorizAvail / 1.36), 720)
+    clampNum(280, Math.min(tvAvailH / 1.42, tvHorizAvail / 1.56), 780)
   );
-  const tvAvatarScale = Number(clampNum(0.8, tvBoardSize / 360, 1.85).toFixed(2));
-  const tvTopPad = Math.round(82 * tvAvatarScale);
-  const tvBottomPad = Math.round(98 * tvAvatarScale);
-  const tvSidePad = Math.round(64 * tvAvatarScale);
-  const tvLargeScale = tvBoardSize >= 460;
+  const tvAvatarScale = Number(clampNum(0.95, tvBoardSize / 305, 2.05).toFixed(2));
+  const tvTopPad = Math.round(60 * tvAvatarScale);
+  const tvBottomPad = Math.round(68 * tvAvatarScale);
+  const tvSidePad = Math.round(82 * tvAvatarScale);
+  const tvLargeScale = tvBoardSize >= 415;
 
   const renderTeamScoreCard = (teamId: TeamId, mode: 'compact' | 'wide') => {
     const isLal = teamId === 'lal';
@@ -354,8 +354,8 @@ export const MatchArena: React.FC<MatchArenaProps> = ({
         style={{ backgroundColor: bgHex }}
       >
         <div
-          className={`flex items-center justify-between ${
-            isWide ? 'mb-2.5 sm:mb-3 min-h-[28px]' : 'mb-1.5 min-h-[24px] sm:min-h-[26px]'
+          className={`flex items-center ${
+            isWide ? 'justify-center mb-3 min-h-[30px]' : 'justify-between mb-1.5 min-h-[24px] sm:min-h-[26px]'
           }`}
         >
           {editingTeam === teamId ? (
@@ -376,6 +376,7 @@ export const MatchArena: React.FC<MatchArenaProps> = ({
                 onKeyDown={(e) => {
                   if (e.key === 'Escape') setEditingTeam(null);
                 }}
+                style={{ backgroundColor: '#FFFFFF', color: '#18192B' }}
                 className={`w-full min-w-0 rounded-lg border-2 border-[#18192B] bg-white px-2 py-0.5 ${
                   isWide ? 'text-sm' : 'text-xs'
                 } font-bold text-[#18192B] focus:outline-none`}
@@ -393,14 +394,16 @@ export const MatchArena: React.FC<MatchArenaProps> = ({
               type="button"
               onClick={() => startEditTeam(teamId)}
               title="Click to rename team"
-              className="group flex items-center gap-1.5 text-left min-w-0 cursor-pointer"
+              className={`group flex items-center gap-1.5 min-w-0 cursor-pointer ${
+                isWide ? 'justify-center text-center' : 'text-left'
+              }`}
             >
               <h2
                 className={`font-display font-bold text-white leading-tight truncate group-hover:underline ${
                   isWide
                     ? tvLargeScale
                       ? 'text-xl lg:text-2xl'
-                      : 'text-base'
+                      : 'text-lg'
                     : 'text-xs sm:text-sm'
                 }`}
               >
@@ -414,43 +417,63 @@ export const MatchArena: React.FC<MatchArenaProps> = ({
             </button>
           )}
         </div>
-        <div
-          className={`${
-            isWide
-              ? `grid grid-cols-2 ${tvLargeScale ? 'gap-2' : 'gap-1.5'}`
-              : 'grid grid-cols-3 gap-1 sm:gap-1.5'
-          }`}
-        >
-          {[1, 2, 3, 4, 5].map((pts) => (
+        {isWide ? (
+          <div className="flex flex-col gap-3">
+            {[1, 5].map((pts) => (
+              <button
+                key={pts}
+                type="button"
+                onClick={() => handleScoreTap(teamId, pts)}
+                style={{ backgroundColor: '#FFFDF6', backgroundImage: 'linear-gradient(#FFFDF6, #FFFDF6)', color: '#18192B' }}
+                className={`comic-btn w-full bg-[#FFFDF6] text-[#18192B] rounded-2xl font-extrabold tabular-nums flex items-center justify-center ${
+                  tvLargeScale ? 'h-16 text-2xl lg:text-3xl' : 'h-13 text-xl'
+                }`}
+              >
+                +{pts}
+              </button>
+            ))}
             <button
-              key={pts}
               type="button"
-              onClick={() => handleScoreTap(teamId, pts)}
-              className={`comic-btn bg-[#FFFDF6] text-[#18192B] rounded-full font-extrabold tabular-nums flex items-center justify-center ${
-                isWide
-                  ? tvLargeScale
-                    ? 'h-12 text-lg'
-                    : 'h-9 text-sm'
-                  : 'h-8 sm:h-9 text-xs sm:text-sm'
+              onClick={() => {
+                setCustomTeamInput(customTeamInput === teamId ? null : teamId);
+                setCustomPoints('6');
+              }}
+              aria-label={`Custom points for ${rawName}`}
+              style={{ backgroundColor: '#F6CA38', backgroundImage: 'linear-gradient(#F6CA38, #F6CA38)', color: '#18192B' }}
+              className={`comic-btn w-full bg-[#F6CA38] text-[#18192B] rounded-2xl flex items-center justify-center ${
+                tvLargeScale ? 'h-16' : 'h-13'
               }`}
             >
-              +{pts}
+              <Plus className={`${tvLargeScale ? 'w-8 h-8' : 'w-6 h-6'} stroke-[2.8]`} />
             </button>
-          ))}
-          <button
-            type="button"
-            onClick={() => {
-              setCustomTeamInput(customTeamInput === teamId ? null : teamId);
-              setCustomPoints('6');
-            }}
-            aria-label={`Custom points for ${rawName}`}
-            className={`comic-btn bg-[#F6CA38] text-[#18192B] rounded-full flex items-center justify-center ${
-              isWide ? (tvLargeScale ? 'h-12' : 'h-9') : 'h-8 sm:h-9'
-            }`}
-          >
-            <Plus className={`${isWide && tvLargeScale ? 'w-5 h-5' : 'w-4 h-4'} stroke-[2.6]`} />
-          </button>
-        </div>
+          </div>
+        ) : (
+          <div className="grid grid-cols-3 gap-1 sm:gap-1.5">
+            {[1, 2, 3, 4, 5].map((pts) => (
+              <button
+                key={pts}
+                type="button"
+                onClick={() => handleScoreTap(teamId, pts)}
+                style={{ backgroundColor: '#FFFDF6', backgroundImage: 'linear-gradient(#FFFDF6, #FFFDF6)', color: '#18192B' }}
+                className="comic-btn bg-[#FFFDF6] text-[#18192B] rounded-full font-extrabold tabular-nums flex items-center justify-center h-8 sm:h-9 text-xs sm:text-sm"
+              >
+                +{pts}
+              </button>
+            ))}
+            <button
+              type="button"
+              onClick={() => {
+                setCustomTeamInput(customTeamInput === teamId ? null : teamId);
+                setCustomPoints('6');
+              }}
+              aria-label={`Custom points for ${rawName}`}
+              style={{ backgroundColor: '#F6CA38', backgroundImage: 'linear-gradient(#F6CA38, #F6CA38)', color: '#18192B' }}
+              className="comic-btn bg-[#F6CA38] text-[#18192B] rounded-full flex items-center justify-center h-8 sm:h-9"
+            >
+              <Plus className="w-4 h-4 stroke-[2.6]" />
+            </button>
+          </div>
+        )}
       </div>
     );
   };
@@ -467,6 +490,7 @@ export const MatchArena: React.FC<MatchArenaProps> = ({
     >
       {/* Inner Wooden Playing Surface */}
       <div
+        style={{ backgroundColor: '#EFE0C1', backgroundImage: 'linear-gradient(#EFE0C1, #EFE0C1)' }}
         className={`relative w-full h-full ${
           wideMode
             ? tvLargeScale
@@ -534,7 +558,10 @@ export const MatchArena: React.FC<MatchArenaProps> = ({
             wideMode ? 'w-[58%] max-w-[270px]' : 'w-[78%] max-w-[244px]'
           }`}
         >
-          <div className="rounded-2xl border-2 border-[#18192B] bg-[#FFFDF6] shadow-[0_4px_0_#18192B] grid grid-cols-2 divide-x-2 divide-[#18192B] overflow-hidden">
+          <div
+            style={{ backgroundColor: '#FFFDF6', backgroundImage: 'linear-gradient(#FFFDF6, #FFFDF6)' }}
+            className="rounded-2xl border-2 border-[#18192B] bg-[#FFFDF6] shadow-[0_4px_0_#18192B] grid grid-cols-2 divide-x-2 divide-[#18192B] overflow-hidden"
+          >
             <div className={wideMode && tvLargeScale ? 'py-2.5 px-2.5 text-center' : 'py-2 px-1.5 sm:py-2.5 sm:px-2 text-center'}>
               <button
                 type="button"
@@ -589,7 +616,11 @@ export const MatchArena: React.FC<MatchArenaProps> = ({
   );
 
   return (
-    <div className="relative min-h-screen bg-carrom-dots flex flex-col overflow-x-hidden">
+    <div
+      className={`relative ${
+        isWidescreen ? 'h-dvh overflow-hidden' : 'min-h-screen overflow-x-hidden'
+      } bg-carrom-dots flex flex-col`}
+    >
       {/* Street Fighter Arcade-Style Background Artwork */}
       <div
         aria-hidden="true"
@@ -805,39 +836,41 @@ export const MatchArena: React.FC<MatchArenaProps> = ({
           </svg>
         </div>
 
-        {/* Lower corner arcade badge echo on larger screens */}
-        <div className="hidden sm:block absolute bottom-6 right-8 w-[340px] opacity-[0.34] -rotate-6">
-          <svg viewBox="0 0 460 120" className="w-full h-auto overflow-visible">
-            <g transform="skewX(-12)">
-              <text
-                x="235"
-                y="78"
-                textAnchor="middle"
-                fontFamily="'Russo One', Impact, sans-serif"
-                fontSize="56"
-                letterSpacing="3"
-                fill="#18192B"
-                transform="translate(5, 6)"
-              >
-                STRIKER KHAN
-              </text>
-              <text
-                x="235"
-                y="78"
-                textAnchor="middle"
-                fontFamily="'Russo One', Impact, sans-serif"
-                fontSize="56"
-                letterSpacing="3"
-                fill="#E12D39"
-                stroke="#18192B"
-                strokeWidth="7"
-                paintOrder="stroke fill"
-              >
-                STRIKER KHAN
-              </text>
-            </g>
-          </svg>
-        </div>
+        {/* Lower corner arcade badge echo (hidden on TV widescreen) */}
+        {!isWidescreen && (
+          <div className="hidden sm:block absolute bottom-6 right-8 w-[340px] opacity-[0.34] -rotate-6">
+            <svg viewBox="0 0 460 120" className="w-full h-auto overflow-visible">
+              <g transform="skewX(-12)">
+                <text
+                  x="235"
+                  y="78"
+                  textAnchor="middle"
+                  fontFamily="'Russo One', Impact, sans-serif"
+                  fontSize="56"
+                  letterSpacing="3"
+                  fill="#18192B"
+                  transform="translate(5, 6)"
+                >
+                  STRIKER KHAN
+                </text>
+                <text
+                  x="235"
+                  y="78"
+                  textAnchor="middle"
+                  fontFamily="'Russo One', Impact, sans-serif"
+                  fontSize="56"
+                  letterSpacing="3"
+                  fill="#E12D39"
+                  stroke="#18192B"
+                  strokeWidth="7"
+                  paintOrder="stroke fill"
+                >
+                  STRIKER KHAN
+                </text>
+              </g>
+            </svg>
+          </div>
+        )}
       </div>
 
       {/* Compact Top Bar */}
@@ -910,107 +943,111 @@ export const MatchArena: React.FC<MatchArenaProps> = ({
 
       {/* Responsive Arena: TV/Desktop Widescreen Stage vs Mobile/Portrait Single-Screen Stage */}
       <main
-        className={`relative z-10 w-full max-w-[1800px] mx-auto px-2 sm:px-4 ${
-          isWidescreen ? 'pb-1.5 pt-0' : 'pb-4 pt-1'
-        } flex-1 flex flex-col items-center justify-center`}
+        className={`relative z-10 w-full mx-auto ${
+          isWidescreen
+            ? 'px-3 lg:px-5 pb-1 pt-0'
+            : 'max-w-[1800px] px-2 sm:px-4 pb-4 pt-1'
+        } flex-1 flex flex-col items-center justify-center min-h-0`}
       >
         {isWidescreen ? (
-          /* TV / WIDESCREEN LAYOUT: Compact Red Pad (Left) | Huge Board + 4 Big Hugging Players (Center) | Compact Blue Pad (Right) */
-          <div className="w-full flex items-center justify-center gap-3 lg:gap-5 xl:gap-8">
+          /* TV / WIDESCREEN LAYOUT: Vertical Red Strip (Left Edge) | Huge Board + 4 Big Players (Center) | Vertical Blue Strip (Right Edge) */
+          <div className="w-full flex-1 min-h-0 flex items-center justify-between gap-2 lg:gap-4">
             <div style={{ width: tvWingWidth }} className="shrink-0">
               {renderTeamScoreCard('lal', 'wide')}
             </div>
 
-            <div
-              className="relative shrink-0"
-              style={{
-                paddingTop: tvTopPad,
-                paddingBottom: tvBottomPad,
-                paddingLeft: tvSidePad,
-                paddingRight: tvSidePad,
-              }}
-            >
-              <div className="relative" style={{ width: tvBoardSize, height: tvBoardSize }}>
-                {/* Top Player hugging board */}
-                <div
-                  className="absolute left-1/2 z-20 origin-bottom"
-                  style={{
-                    bottom: '100%',
-                    marginBottom: Math.round(-48 * tvAvatarScale),
-                    transform: `translateX(-50%) scale(${tvAvatarScale})`,
-                  }}
-                >
-                  <BobbleheadAvatar
-                    name={lalPlayers[0].name}
-                    headImageDataUrl={lalPlayers[0].headImageDataUrl}
-                    teamId="lal"
-                    outfitVariant={lalPlayers[0].outfitVariant}
-                    {...getSlotMotionProps(0)}
-                    animDelayMs={0}
-                    size="sm"
-                  />
-                </div>
+            <div className="flex-1 flex items-center justify-center min-w-0">
+              <div
+                className="relative shrink-0"
+                style={{
+                  paddingTop: tvTopPad,
+                  paddingBottom: tvBottomPad,
+                  paddingLeft: tvSidePad,
+                  paddingRight: tvSidePad,
+                }}
+              >
+                <div className="relative" style={{ width: tvBoardSize, height: tvBoardSize }}>
+                  {/* Top Player hugging board */}
+                  <div
+                    className="absolute left-1/2 z-20 origin-bottom"
+                    style={{
+                      bottom: '100%',
+                      marginBottom: Math.round(-74 * tvAvatarScale),
+                      transform: `translateX(-50%) scale(${tvAvatarScale})`,
+                    }}
+                  >
+                    <BobbleheadAvatar
+                      name={lalPlayers[0].name}
+                      headImageDataUrl={lalPlayers[0].headImageDataUrl}
+                      teamId="lal"
+                      outfitVariant={lalPlayers[0].outfitVariant}
+                      {...getSlotMotionProps(0)}
+                      animDelayMs={0}
+                      size="sm"
+                    />
+                  </div>
 
-                {/* Left Player hugging board */}
-                <div
-                  className="absolute top-1/2 z-20 origin-right"
-                  style={{
-                    right: '100%',
-                    marginRight: Math.round(-38 * tvAvatarScale),
-                    transform: `translateY(-50%) scale(${tvAvatarScale})`,
-                  }}
-                >
-                  <BobbleheadAvatar
-                    name={neelaPlayers[0].name}
-                    headImageDataUrl={neelaPlayers[0].headImageDataUrl}
-                    teamId="neela"
-                    outfitVariant={neelaPlayers[0].outfitVariant}
-                    {...getSlotMotionProps(2)}
-                    animDelayMs={650}
-                    size="sm"
-                  />
-                </div>
+                  {/* Left Player hugging board */}
+                  <div
+                    className="absolute top-1/2 z-20 origin-right"
+                    style={{
+                      right: '100%',
+                      marginRight: Math.round(-20 * tvAvatarScale),
+                      transform: `translateY(-50%) scale(${tvAvatarScale})`,
+                    }}
+                  >
+                    <BobbleheadAvatar
+                      name={neelaPlayers[0].name}
+                      headImageDataUrl={neelaPlayers[0].headImageDataUrl}
+                      teamId="neela"
+                      outfitVariant={neelaPlayers[0].outfitVariant}
+                      {...getSlotMotionProps(2)}
+                      animDelayMs={650}
+                      size="sm"
+                    />
+                  </div>
 
-                {/* Right Player hugging board */}
-                <div
-                  className="absolute top-1/2 z-20 origin-left"
-                  style={{
-                    left: '100%',
-                    marginLeft: Math.round(-38 * tvAvatarScale),
-                    transform: `translateY(-50%) scale(${tvAvatarScale})`,
-                  }}
-                >
-                  <BobbleheadAvatar
-                    name={neelaPlayers[1].name}
-                    headImageDataUrl={neelaPlayers[1].headImageDataUrl}
-                    teamId="neela"
-                    outfitVariant={neelaPlayers[1].outfitVariant}
-                    {...getSlotMotionProps(3)}
-                    animDelayMs={980}
-                    size="sm"
-                  />
-                </div>
+                  {/* Right Player hugging board */}
+                  <div
+                    className="absolute top-1/2 z-20 origin-left"
+                    style={{
+                      left: '100%',
+                      marginLeft: Math.round(-20 * tvAvatarScale),
+                      transform: `translateY(-50%) scale(${tvAvatarScale})`,
+                    }}
+                  >
+                    <BobbleheadAvatar
+                      name={neelaPlayers[1].name}
+                      headImageDataUrl={neelaPlayers[1].headImageDataUrl}
+                      teamId="neela"
+                      outfitVariant={neelaPlayers[1].outfitVariant}
+                      {...getSlotMotionProps(3)}
+                      animDelayMs={980}
+                      size="sm"
+                    />
+                  </div>
 
-                {renderCarromBoard(true)}
+                  {renderCarromBoard(true)}
 
-                {/* Bottom Player hugging board */}
-                <div
-                  className="absolute left-1/2 z-20 origin-top"
-                  style={{
-                    top: '100%',
-                    marginTop: Math.round(-34 * tvAvatarScale),
-                    transform: `translateX(-50%) scale(${tvAvatarScale})`,
-                  }}
-                >
-                  <BobbleheadAvatar
-                    name={lalPlayers[1].name}
-                    headImageDataUrl={lalPlayers[1].headImageDataUrl}
-                    teamId="lal"
-                    outfitVariant={lalPlayers[1].outfitVariant}
-                    {...getSlotMotionProps(1)}
-                    animDelayMs={320}
-                    size="sm"
-                  />
+                  {/* Bottom Player hugging board */}
+                  <div
+                    className="absolute left-1/2 z-20 origin-top"
+                    style={{
+                      top: '100%',
+                      marginTop: Math.round(-66 * tvAvatarScale),
+                      transform: `translateX(-50%) scale(${tvAvatarScale})`,
+                    }}
+                  >
+                    <BobbleheadAvatar
+                      name={lalPlayers[1].name}
+                      headImageDataUrl={lalPlayers[1].headImageDataUrl}
+                      teamId="lal"
+                      outfitVariant={lalPlayers[1].outfitVariant}
+                      {...getSlotMotionProps(1)}
+                      animDelayMs={320}
+                      size="sm"
+                    />
+                  </div>
                 </div>
               </div>
             </div>
@@ -1101,7 +1138,11 @@ export const MatchArena: React.FC<MatchArenaProps> = ({
                 handleScoreTap(customTeamInput, val);
               }
             }}
-            className="mt-2 w-full max-w-[540px] lg:max-w-[640px] comic-card rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2.5"
+            className={`${
+              isWidescreen
+                ? 'fixed bottom-16 left-1/2 -translate-x-1/2 z-40 w-[92vw] max-w-[540px]'
+                : 'mt-2 w-full max-w-[540px] lg:max-w-[640px]'
+            } comic-card rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2.5`}
           >
             <span className="text-xs sm:text-sm font-bold text-[#18192B]">
               Add custom points to{' '}
