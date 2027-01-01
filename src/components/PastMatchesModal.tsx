@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowLeft, ChevronRight, Clock, Crown, Trash2, X } from 'lucide-react';
 import type { MatchRecord, PlayerSnapshot, TeamId } from '../types/game';
+import { normalizeHeadImageUrl } from '../utils/defaultCharacters';
 
 interface PastMatchesModalProps {
   isOpen: boolean;
@@ -12,33 +13,38 @@ interface PastMatchesModalProps {
   onDeleteMatchEntry: (matchId: string, boardId: string) => void;
 }
 
-const TeamMiniPair: React.FC<{ players: [PlayerSnapshot, PlayerSnapshot]; teamId: TeamId }> = ({
-  players,
-  teamId,
-}) => {
+const TeamMiniPair: React.FC<{
+  players: [PlayerSnapshot, PlayerSnapshot];
+  teamId: TeamId;
+  size?: 'sm' | 'md';
+}> = ({ players, teamId, size = 'sm' }) => {
   const borderColor = teamId === 'lal' ? '#E12D39' : '#1D56E2';
+  const dimClass = size === 'md' ? 'w-10 h-10 sm:w-11 sm:h-11' : 'w-9 h-9';
   return (
     <div className="flex items-center -space-x-2 shrink-0">
-      {players.map((p, i) => (
-        <div
-          key={`${p.id}_${i}`}
-          className="w-9 h-9 rounded-full border-2 bg-white flex items-center justify-center overflow-hidden shadow-xs"
-          style={{ borderColor }}
-        >
-          {p.headImageDataUrl ? (
-            <img
-              src={p.headImageDataUrl}
-              alt={p.name}
-              className="w-full h-full object-contain"
-              referrerPolicy="no-referrer"
-            />
-          ) : (
-            <span className="text-xs font-extrabold text-[#18192B]">
-              {(p.name[0] || 'P').toUpperCase()}
-            </span>
-          )}
-        </div>
-      ))}
+      {players.map((p, i) => {
+        const imgUrl = normalizeHeadImageUrl(p.headImageDataUrl);
+        return (
+          <div
+            key={`${p.id}_${i}`}
+            className={`${dimClass} rounded-full border-2 bg-white flex items-center justify-center overflow-hidden shadow-xs`}
+            style={{ borderColor, backgroundColor: '#FFFFFF' }}
+          >
+            {imgUrl ? (
+              <img
+                src={imgUrl}
+                alt={p.name}
+                className="w-full h-full object-contain"
+                referrerPolicy="no-referrer"
+              />
+            ) : (
+              <span className="text-xs font-extrabold text-[#18192B]">
+                {(p.name[0] || 'P').toUpperCase()}
+              </span>
+            )}
+          </div>
+        );
+      })}
     </div>
   );
 };
@@ -201,24 +207,33 @@ export const PastMatchesModal: React.FC<PastMatchesModalProps> = ({
                 return (
                   <div
                     key={tid}
+                    style={{
+                      backgroundColor: isWinner ? '#F6CA38' : '#FFFFFF',
+                      backgroundImage: isWinner
+                        ? 'linear-gradient(#F6CA38, #F6CA38)'
+                        : 'linear-gradient(#FFFFFF, #FFFFFF)',
+                    }}
                     className={`rounded-xl border-2 p-2.5 flex items-center justify-between gap-2 ${
                       isWinner
-                        ? 'bg-[#F6CA38]/90 border-[#18192B]'
-                        : 'bg-white border-[#18192B]/25'
+                        ? 'border-[#18192B]'
+                        : 'border-[#18192B]/25'
                     }`}
                   >
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-1">
-                        {isWinner && <Crown className="w-3.5 h-3.5 text-[#18192B] shrink-0" />}
-                        <span
-                          className="text-xs sm:text-sm font-bold truncate"
-                          style={{ color: isLal ? '#E12D39' : '#1D56E2' }}
-                        >
-                          {name}
-                        </span>
-                      </div>
-                      <div className="text-[11px] text-[#4B4D63] truncate">
-                        {players[0].name} &amp; {players[1].name}
+                    <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2.5 min-w-0">
+                      <TeamMiniPair players={players} teamId={tid} size="md" />
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1">
+                          {isWinner && <Crown className="w-3.5 h-3.5 text-[#18192B] shrink-0" />}
+                          <span
+                            className="text-xs sm:text-sm font-bold truncate"
+                            style={{ color: isLal ? '#E12D39' : '#1D56E2' }}
+                          >
+                            {name}
+                          </span>
+                        </div>
+                        <div className="text-[11px] text-[#4B4D63] truncate">
+                          {players[0].name} &amp; {players[1].name}
+                        </div>
                       </div>
                     </div>
                     <span className="font-display text-2xl font-bold text-[#18192B] tabular-nums shrink-0">
