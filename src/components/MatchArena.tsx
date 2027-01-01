@@ -421,11 +421,14 @@ export const MatchArena: React.FC<MatchArenaProps> = ({
         }`}
         style={{ backgroundColor: bgHex }}
       >
-        {isNextRemote && (
-          <div className="flex justify-center mb-1.5">
+        {isWide && (
+          <div className="flex justify-center mb-1.5 min-h-[20px]">
             <span
               style={{ backgroundColor: '#F6CA38', backgroundImage: 'linear-gradient(#F6CA38, #F6CA38)', color: '#18192B' }}
-              className="rounded-full border-2 border-[#18192B] px-2.5 py-0.5 text-[10px] font-black tracking-wider uppercase whitespace-nowrap shadow-[0_2px_0_#18192B]"
+              className={`rounded-full border-2 border-[#18192B] px-2.5 py-0.5 text-[10px] font-black tracking-wider uppercase whitespace-nowrap shadow-[0_2px_0_#18192B] transition-opacity duration-150 ${
+                isNextRemote ? 'opacity-100' : 'opacity-0 pointer-events-none select-none'
+              }`}
+              aria-hidden={!isNextRemote}
             >
               Next · 1–9
             </span>

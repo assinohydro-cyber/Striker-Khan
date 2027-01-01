@@ -91,6 +91,25 @@ export default function App() {
   const [boards, setBoards] = useState<BoardEntry[]>([]);
   const [winner, setWinner] = useState<TeamId | null>(null);
   const [customTargetInput, setCustomTargetInput] = useState<string>('');
+  const victoryTimerRef = useRef<number | null>(null);
+  const matchFinishedRef = useRef(false);
+  const pendingWinningMatchIdRef = useRef<string | null>(null);
+
+  const clearPendingVictory = useCallback(() => {
+    if (victoryTimerRef.current !== null) {
+      window.clearTimeout(victoryTimerRef.current);
+      victoryTimerRef.current = null;
+    }
+    matchFinishedRef.current = false;
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (victoryTimerRef.current !== null) {
+        window.clearTimeout(victoryTimerRef.current);
+      }
+    };
+  }, []);
 
   // Modals state
   const [playerModalOpen, setPlayerModalOpen] = useState(false);
@@ -654,6 +673,8 @@ export default function App() {
 
   const handleStartMatch = () => {
     if (!hasFourDistinctPlayers || !lalMatchPlayers || !neelaMatchPlayers) return;
+    clearPendingVictory();
+    pendingWinningMatchIdRef.current = null;
     soundEngine.stopAllAudio();
     soundEngine.playStrikerClack();
     setBoards([]);
@@ -662,7 +683,7 @@ export default function App() {
   };
 
   const handleAddBoard = (teamId: TeamId, points: number) => {
-    if (!lalMatchPlayers || !neelaMatchPlayers) return;
+    if (!lalMatchPlayers || !neelaMatchPlayers || matchFinishedRef.current) return;
     const entry: BoardEntry = {
       id: `brd_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
       boardNumber: boards.length + 1,
@@ -684,8 +705,11 @@ export default function App() {
       nextLal >= draft.targetScore ? 'lal' : nextNeela >= draft.targetScore ? 'neela' : null;
 
     if (winTeam) {
+      matchFinishedRef.current = true;
+      const matchId = `mat_${Date.now()}`;
+      pendingWinningMatchIdRef.current = matchId;
       const record: MatchRecord = {
-        id: `mat_${Date.now()}`,
+        id: matchId,
         dateIso: new Date().toISOString(),
         targetScore: draft.targetScore,
         totalBoards: nextBoards.length,
@@ -732,7 +756,9 @@ export default function App() {
       }
 
       // Brief beat to see score update, then launch Pashto Attan Victory screen
-      window.setTimeout(() => {
+      victoryTimerRef.current = window.setTimeout(() => {
+        victoryTimerRef.current = null;
+        pendingWinningMatchIdRef.current = null;
         setWinner(winTeam);
         setScreen('VICTORY');
       }, 650);
@@ -740,6 +766,17 @@ export default function App() {
   };
 
   const handleUndoBoard = () => {
+    const undoneMatchId = pendingWinningMatchIdRef.current;
+    if (victoryTimerRef.current !== null && undoneMatchId) {
+      clearPendingVictory();
+      pendingWinningMatchIdRef.current = null;
+      setMatches((prev) => prev.filter((m) => m.id !== undoneMatchId));
+      if (authUser && authUser.emailVerified) {
+        void deleteUserMatchFromCloud(authUser, undoneMatchId).catch((err) => {
+          console.warn('Pending match rollback deferred:', err);
+        });
+      }
+    }
     setBoards((prev) => prev.slice(0, -1));
   };
 
@@ -1251,7 +1288,11 @@ export default function App() {
           onToggleMute={handleToggleMute}
           onOpenPastMatches={() => setPastModalOpen(true)}
           onOpenSoundStudio={() => setSoundModalOpen(true)}
-          onExitMatch={() => setScreen('SETUP')}
+          onExitMatch={() => {
+            clearPendingVictory();
+            pendingWinningMatchIdRef.current = null;
+            setScreen('SETUP');
+          }}
           shortcutsDisabled={
             playerModalOpen || soundModalOpen || charactersModalOpen || pastModalOpen
           }
