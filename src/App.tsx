@@ -21,6 +21,13 @@ import type {
   TeamId,
 } from './types/game';
 import { DEFAULT_CHARACTERS, isDefaultCharacterId } from './utils/defaultCharacters';
+import {
+  CUSTOM_TEAM_NAME_VALUE,
+  DEFAULT_TEAM_NAMES,
+  isPresetTeamName,
+  resolveDraftTeamName,
+  TEAM_NAME_PRESETS,
+} from './utils/teamNames';
 import { soundEngine } from './utils/soundEngine';
 import {
   claimLegacyLocalSoundsForUser,
@@ -62,7 +69,7 @@ type ScreenState = 'SETUP' | 'MATCH' | 'VICTORY';
 const DEFAULT_DRAFT: DraftTeamSetup = {
   lal: [null, null],
   neela: [null, null],
-  teamNames: { lal: 'Lal', neela: 'Neela' },
+  teamNames: { ...DEFAULT_TEAM_NAMES },
   targetScore: 25,
 };
 
@@ -126,7 +133,7 @@ export default function App() {
 
   const handleRenameTeam = useCallback((teamId: TeamId, rawName: string) => {
     const trimmed = rawName.replace(/^team\s+/i, '').trim();
-    const fallback = teamId === 'lal' ? 'Lal' : 'Neela';
+    const fallback = DEFAULT_TEAM_NAMES[teamId];
     setDraft((prev) => ({
       ...prev,
       teamNames: {
@@ -326,7 +333,14 @@ export default function App() {
         }
 
         // Resolve settings (prefer cloud settings if present; otherwise migrate local/legacy)
-        const finalDraft = cloudSettings?.draft ?? legacy.draft ?? cachedDraft;
+        const rawDraft = cloudSettings?.draft ?? legacy.draft ?? cachedDraft;
+        const finalDraft: DraftTeamSetup = {
+          ...rawDraft,
+          teamNames: {
+            lal: resolveDraftTeamName(rawDraft.teamNames?.lal, 'lal'),
+            neela: resolveDraftTeamName(rawDraft.teamNames?.neela, 'neela'),
+          },
+        };
         const finalPrefs = cloudSettings?.soundPrefs ?? legacy.soundPrefs ?? cachedPrefs;
         if (!cloudSettings) {
           await saveUserSettingsToCloud(authUser, finalDraft, finalPrefs);
@@ -1009,7 +1023,7 @@ export default function App() {
                     className="comic-card rounded-[24px] sm:rounded-[28px] p-4 sm:p-5 lg:p-3.5 flex flex-col justify-between"
                   >
                     <div>
-                      <div className="flex items-center gap-2.5 mb-4 lg:mb-2 min-h-[36px] lg:min-h-[30px]">
+                      <div className="flex items-center gap-2.5 mb-4 lg:mb-2 min-h-[36px] lg:min-h-[34px]">
                         <span
                           aria-hidden="true"
                           className="w-3.5 h-3.5 rounded-full border-2 border-[#18192B] shrink-0"
@@ -1028,6 +1042,7 @@ export default function App() {
                               autoFocus
                               type="text"
                               maxLength={22}
+                              placeholder="Enter custom team name..."
                               value={teamNameDraft}
                               onChange={(e) => setTeamNameDraft(e.target.value)}
                               onBlur={() => {
@@ -1040,34 +1055,64 @@ export default function App() {
                                 }
                               }}
                               aria-label={`Edit ${teamLabel} name`}
-                              className="w-full min-w-0 rounded-full border-2 border-[#18192B] bg-white px-3.5 py-1 text-base font-bold text-[#18192B] focus:outline-none focus:ring-2 focus:ring-[#F6CA38]"
+                              style={{ backgroundColor: '#FFFFFF', color: '#18192B' }}
+                              className="w-full min-w-0 rounded-full border-2 border-[#18192B] bg-white px-3.5 py-1 text-base lg:text-sm font-bold text-[#18192B] focus:outline-none focus:ring-2 focus:ring-[#F6CA38]"
                             />
                             <button
                               type="submit"
                               aria-label="Save team name"
-                              className="comic-btn bg-[#F6CA38] text-[#18192B] w-9 h-9 rounded-full flex items-center justify-center shrink-0"
+                              className="comic-btn bg-[#F6CA38] text-[#18192B] w-9 h-9 lg:w-8 lg:h-8 rounded-full flex items-center justify-center shrink-0"
                             >
                               <Check className="w-4 h-4" />
                             </button>
                           </form>
                         ) : (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setEditingTeamName(teamId);
-                              setTeamNameDraft(teamLabel);
-                            }}
-                            title="Click to change team name"
-                            className="group flex items-center gap-2 text-left min-w-0 cursor-pointer rounded-lg px-1 -mx-1 py-0.5 hover:bg-black/5 transition-colors"
-                          >
-                            <h2
-                              className="font-display text-xl sm:text-2xl 2xl:text-3xl font-bold truncate"
-                              style={{ color: teamColor }}
+                          <div className="flex items-center gap-2 flex-1 min-w-0">
+                            <select
+                              aria-label={`Select name for Team ${isLal ? '1' : '2'}`}
+                              value={teamLabel}
+                              onChange={(e) => {
+                                const val = e.target.value;
+                                if (val === CUSTOM_TEAM_NAME_VALUE) {
+                                  setTeamNameDraft(isPresetTeamName(teamLabel) ? '' : teamLabel);
+                                  setEditingTeamName(teamId);
+                                } else {
+                                  handleRenameTeam(teamId, val);
+                                }
+                              }}
+                              style={{
+                                backgroundColor: '#FFFFFF',
+                                color: teamColor,
+                              }}
+                              className="font-display min-w-0 flex-1 max-w-[200px] sm:max-w-[220px] rounded-full border-2 border-[#18192B] bg-white px-3.5 py-1 text-lg sm:text-xl lg:text-lg font-bold focus:outline-none focus:ring-2 focus:ring-[#F6CA38] cursor-pointer truncate"
                             >
-                              {teamLabel}
-                            </h2>
-                            <Pencil className="w-3.5 h-3.5 2xl:w-4 2xl:h-4 text-[#585A70] opacity-70 group-hover:opacity-100 shrink-0" />
-                          </button>
+                              {!isPresetTeamName(teamLabel) && (
+                                <option value={teamLabel} style={{ color: '#18192B' }}>
+                                  {teamLabel}
+                                </option>
+                              )}
+                              {TEAM_NAME_PRESETS.map((preset) => (
+                                <option key={preset} value={preset} style={{ color: '#18192B' }}>
+                                  {preset}
+                                </option>
+                              ))}
+                              <option value={CUSTOM_TEAM_NAME_VALUE} style={{ color: '#18192B' }}>
+                                Custom...
+                              </option>
+                            </select>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setTeamNameDraft(teamLabel);
+                                setEditingTeamName(teamId);
+                              }}
+                              title="Enter custom team name"
+                              aria-label={`Type custom name for ${teamLabel}`}
+                              className="comic-btn bg-white text-[#18192B] w-8 h-8 rounded-full flex items-center justify-center shrink-0 cursor-pointer"
+                            >
+                              <Pencil className="w-3.5 h-3.5 text-[#585A70]" />
+                            </button>
+                          </div>
                         )}
                       </div>
 

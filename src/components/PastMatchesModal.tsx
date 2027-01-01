@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { ArrowLeft, ChevronRight, Clock, Crown, Trash2, X } from 'lucide-react';
 import type { MatchRecord, PlayerSnapshot, TeamId } from '../types/game';
 import { normalizeHeadImageUrl } from '../utils/defaultCharacters';
+import { DEFAULT_TEAM_NAMES } from '../utils/teamNames';
 
 interface PastMatchesModalProps {
   isOpen: boolean;
@@ -126,7 +127,7 @@ export const PastMatchesModal: React.FC<PastMatchesModalProps> = ({
   const getTeamDisplayName = (match: MatchRecord, teamId: TeamId) => {
     const raw = teamId === 'lal' ? match.lalTeamName : match.neelaTeamName;
     const stripped = (raw || '').replace(/^team\s+/i, '').trim();
-    return stripped || (teamId === 'lal' ? 'Lal' : 'Neela');
+    return stripped || DEFAULT_TEAM_NAMES[teamId];
   };
 
   // Precompute chronological running scores for selected match

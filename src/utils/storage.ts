@@ -9,6 +9,7 @@ import type {
   SoundCategory,
   SoundPrefs,
 } from '../types/game';
+import { DEFAULT_TEAM_NAMES, resolveDraftTeamName } from './teamNames';
 import {
   deleteCloudSoundFromFirestore,
   downloadCloudSoundBlob,
@@ -150,15 +151,10 @@ export function saveMatches(matches: MatchRecord[], uidOverride?: string | null)
 }
 
 export function loadDraftSetup(uidOverride?: string | null): DraftTeamSetup {
-  const defaultTeamNames = { lal: 'Lal', neela: 'Neela' };
+  const defaultTeamNames = { ...DEFAULT_TEAM_NAMES };
   if (guestModeActive) {
     return { lal: [null, null], neela: [null, null], teamNames: defaultTeamNames, targetScore: 25 };
   }
-  const cleanTeamName = (val: unknown, fallback: string) => {
-    if (typeof val !== 'string' || !val.trim()) return fallback;
-    const stripped = val.replace(/^team\s+/i, '').trim();
-    return stripped || fallback;
-  };
   try {
     const raw = localStorage.getItem(scopedKey(DRAFT_BASE_KEY, uidOverride));
     if (!raw) {
@@ -169,8 +165,8 @@ export function loadDraftSetup(uidOverride?: string | null): DraftTeamSetup {
       lal: Array.isArray(parsed.lal) ? [parsed.lal[0] ?? null, parsed.lal[1] ?? null] : [null, null],
       neela: Array.isArray(parsed.neela) ? [parsed.neela[0] ?? null, parsed.neela[1] ?? null] : [null, null],
       teamNames: {
-        lal: cleanTeamName(parsed.teamNames?.lal, 'Lal'),
-        neela: cleanTeamName(parsed.teamNames?.neela, 'Neela'),
+        lal: resolveDraftTeamName(parsed.teamNames?.lal, 'lal'),
+        neela: resolveDraftTeamName(parsed.teamNames?.neela, 'neela'),
       },
       targetScore: typeof parsed.targetScore === 'number' && parsed.targetScore > 0 ? parsed.targetScore : 25,
     };

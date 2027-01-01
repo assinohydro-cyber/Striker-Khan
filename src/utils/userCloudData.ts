@@ -26,6 +26,7 @@ import type {
   TeamId,
 } from '../types/game';
 import { normalizeHeadImageUrl } from './defaultCharacters';
+import { DEFAULT_TEAM_NAMES, resolveDraftTeamName } from './teamNames';
 
 const RAW_CHUNK_BYTES = 380 * 1024;
 const MAX_AUDIO_BYTES = 10 * 1024 * 1024;
@@ -204,8 +205,14 @@ export async function fetchUserMatches(uid: string): Promise<MatchRecord[]> {
           targetScore: typeof data.targetScore === 'number' ? data.targetScore : 25,
           totalBoards: typeof data.totalBoards === 'number' ? data.totalBoards : 0,
           winner: (data.winner === 'neela' ? 'neela' : 'lal') as TeamId,
-          lalTeamName: typeof data.lalTeamName === 'string' ? data.lalTeamName : 'Lal',
-          neelaTeamName: typeof data.neelaTeamName === 'string' ? data.neelaTeamName : 'Neela',
+          lalTeamName:
+            typeof data.lalTeamName === 'string' && data.lalTeamName.trim()
+              ? data.lalTeamName
+              : DEFAULT_TEAM_NAMES.lal,
+          neelaTeamName:
+            typeof data.neelaTeamName === 'string' && data.neelaTeamName.trim()
+              ? data.neelaTeamName
+              : DEFAULT_TEAM_NAMES.neela,
           lalScore: typeof data.lalScore === 'number' ? data.lalScore : 0,
           neelaScore: typeof data.neelaScore === 'number' ? data.neelaScore : 0,
           lalPlayers: Array.isArray(data.lalPlayers)
@@ -259,8 +266,12 @@ export async function saveUserMatchToCloud(user: User, match: MatchRecord): Prom
         targetScore: Math.max(1, Math.min(500, Math.round(match.targetScore))),
         totalBoards: Math.max(1, Math.min(500, match.boards.length)),
         winner: match.winner === 'neela' ? 'neela' : 'lal',
-        lalTeamName: (match.lalTeamName || 'Lal').trim().slice(0, 40) || 'Lal',
-        neelaTeamName: (match.neelaTeamName || 'Neela').trim().slice(0, 40) || 'Neela',
+        lalTeamName:
+          (match.lalTeamName || DEFAULT_TEAM_NAMES.lal).trim().slice(0, 40) ||
+          DEFAULT_TEAM_NAMES.lal,
+        neelaTeamName:
+          (match.neelaTeamName || DEFAULT_TEAM_NAMES.neela).trim().slice(0, 40) ||
+          DEFAULT_TEAM_NAMES.neela,
         lalScore: Math.max(0, Math.min(1000, Math.round(match.lalScore))),
         neelaScore: Math.max(0, Math.min(1000, Math.round(match.neelaScore))),
         lalPlayers: sanitizePlayerSnapshotsForMatch(match.lalPlayers, perPlayerHeadLimit),
@@ -292,8 +303,8 @@ function sanitizeDraftForCloud(draft: DraftTeamSetup): DraftTeamSetup {
     lal: [draft.lal[0] ?? null, draft.lal[1] ?? null],
     neela: [draft.neela[0] ?? null, draft.neela[1] ?? null],
     teamNames: {
-      lal: (draft.teamNames?.lal || 'Lal').trim().slice(0, 40) || 'Lal',
-      neela: (draft.teamNames?.neela || 'Neela').trim().slice(0, 40) || 'Neela',
+      lal: resolveDraftTeamName(draft.teamNames?.lal, 'lal').slice(0, 40),
+      neela: resolveDraftTeamName(draft.teamNames?.neela, 'neela').slice(0, 40),
     },
     targetScore: Math.max(1, Math.min(500, Math.round(draft.targetScore || 25))),
   };
